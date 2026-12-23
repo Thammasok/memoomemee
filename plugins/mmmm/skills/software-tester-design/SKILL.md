@@ -268,7 +268,7 @@ The contract eliminates the need to reverse-engineer API shapes, SLA targets, or
 event schemas from source code or documentation.
 
 **Hand-off rule:** Phase 2.5 approved → Phase 3 begins by loading all contract files
-from `contracts/domain-*.yaml` and running the contract test checklist above.
+from `docs/contracts/domain-*.yaml` and running the contract test checklist above.
 
 ### ← solution-architecture (upstream — all systems)
 Architecture decisions (bounded contexts, consistency model, threat model) drive
@@ -287,5 +287,5 @@ are handled by `software-tester-execution` in Phase 8.
 After `software-tester-automation` has produced a green test suite, pass:
 - Approved TC-xxx suite (design spec, not code)
 - Test automation results (pass/fail per TC)
-- `contracts/domain-*.yaml` (for SLA comparison)
+- `docs/contracts/domain-*.yaml` (for SLA comparison)
 `software-tester-execution` owns execution, defect triage, and phase sign-off.

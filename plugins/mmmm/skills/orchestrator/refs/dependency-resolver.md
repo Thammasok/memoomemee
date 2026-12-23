@@ -8,13 +8,13 @@ How the Orchestrator resolves task dependencies and detects problems.
 
 ### Ready-to-assign criteria (ALL must be true):
 1. Task status is `backlog`
-2. Every task ID in `depends_on` has status `done`
+2. Every task ID in `depends_on` has status `review` or `done` (a task in `review` has passed its task gate and counts as finished)
 3. No circular dependency exists involving this task
 
 ### Blocked propagation:
 - When T-003 becomes `blocked`, any task that `depends_on: [T-003]` cannot start
 - Display these as "waiting on T-003" in the dashboard — do NOT mark them `blocked`
-- They remain `backlog` until T-003 is `done`
+- They remain `backlog` until T-003 is unblocked and reaches `review`
 
 ---
 
@@ -35,35 +35,32 @@ For each task T:
 
 T-003 → T-005 → T-008 → T-003
 
-This plan cannot execute. Please return to solution-planner 
-Phase 3 to fix the task breakdown before proceeding.
+This plan cannot execute. A fix to an approved plan is a new plan version:
+return to planning to correct the task breakdown before proceeding.
 ```
 
 Never attempt to proceed with a cyclic dependency graph.
 
 ---
 
-## Parallel Execution
+## Order of assignment
 
-The Orchestrator should assign ALL ready tasks simultaneously, not one at a time.
+Several tasks can be ready at once, but they share one working tree, so they are assigned one at
+a time (`SKILL.md`, "One task at a time"). When more than one is ready, take them in this order:
 
-Example:
+1. a task on the critical path;
+2. the task that unblocks the most others;
+3. the lowest task id.
+
+Show the ones that wait as `ready` in the dashboard:
+
 ```
-T-001 done
-T-002 done
-
-Ready: T-003 (depends on T-001), T-004 (depends on T-002), T-005 (depends on T-001, T-002)
-
-→ Assign T-003, T-004, and T-005 all at once in the same turn
+🔄 Assigning T-003 → software-engineer-backend
+   Ready next: T-004 (web-developer), T-005 (software-engineer-backend)
 ```
 
-Show all assignments in a single dashboard update:
-```
-🔄 Assigning 3 tasks:
-  T-003 → software-engineer
-  T-004 → software-engineer  
-  T-005 → software-tester
-```
+Two tasks run side by side only when each has its own worktree or branch and the project's git
+rule allows it.
 
 ---
 
@@ -74,8 +71,8 @@ Build this at startup for quick reference:
 ```
 Task   | Depends On      | Blocks          | Status
 -------|-----------------|-----------------|--------
-T-001  | —               | T-003, T-004    | done
-T-002  | —               | T-004           | done
+T-001  | —               | T-003, T-004    | review
+T-002  | —               | T-004           | review
 T-003  | T-001           | T-005           | doing
 T-004  | T-001, T-002    | T-005           | backlog
 T-005  | T-003, T-004    | —               | backlog
@@ -95,4 +92,4 @@ Critical path: T-001 → T-003 → T-005
 Estimated minimum time: [sum of sizes on critical path]
 ```
 
-Tasks NOT on the critical path can run in parallel and won't delay delivery if they finish on time. Prioritize critical path tasks when there's a choice.
+Tasks not on the critical path do not delay delivery when they finish on time. Prioritize critical path tasks when there is a choice.

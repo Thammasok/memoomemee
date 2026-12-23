@@ -43,6 +43,13 @@ claude plugin eval ./plugins/mmmm --case 'test-design-*' --runs 1
 claude plugin eval ./plugins/mmmm --max-cost-usd 10 --json results.json
 ```
 
+Two kinds of case live there. Quality cases (`architecture-adr`, `nextjs-server-action`,
+`test-design-password-reset`) check that a specialist's answer is better with the skill. Workflow
+cases (`develop-draft-plan`, `review-partial-approval`, `pipeline-task-breakdown`) check the
+rules the process depends on: no development from a plan that is not approved, no decision made
+for the owner at the feature gate, and a plan from the larger-system route that `orchestrator`
+can run. Add a workflow case whenever a gate rule changes.
+
 A case is a folder with `prompt.md` and `graders/*.md`. Each case runs twice, with and without
 the plugin, and the report shows the difference: a skill that does not raise the score is not
 earning the context it takes. Write graders as concrete PASS / FAIL conditions on what the answer

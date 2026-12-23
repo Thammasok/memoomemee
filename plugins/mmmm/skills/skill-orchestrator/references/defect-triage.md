@@ -20,8 +20,8 @@ Reported by: {tester / automated / human reviewer}
 **Actual result:**   {what actually happened}
 
 **Root cause hypothesis:** {which phase's decision caused this?}
-  - P1 defect: logic error in domain → Phase 6b rework
-  - P2 defect: missing validation → Phase 6b rework
+  - P1 defect: logic error in domain → the owning task returns to `doing`
+  - P2 defect: missing validation → the owning task returns to `doing`
   - Design flaw: wrong behaviour per requirements → Phase 1 or 2 re-entry
   - Test gap: missing TC → Phase 3 re-entry + Phase 7 update
 
@@ -36,8 +36,8 @@ Reported by: {tester / automated / human reviewer}
 | Severity | Definition | Action |
 |----------|------------|--------|
 | **P1** | Blocks a critical path (core feature doesn't work, data loss, security breach) | Must fix before Phase 8 gate can close |
-| **P2** | Degrades quality but workaround exists (wrong total, poor UX, minor error message) | Fix in current sprint or log as tech debt with human approval to defer |
-| **P3** | Cosmetic or low-impact (typo, minor layout issue, non-critical edge case) | Log; fix in next sprint or accept |
+| **P2** | Degrades quality but workaround exists (wrong total, poor UX, minor error message) | Fix now, or defer as a task of a later plan version with the owner's approval |
+| **P3** | Cosmetic or low-impact (typo, minor layout issue, non-critical edge case) | Log; fix in a later plan version or accept |
 
 ---
 
@@ -106,8 +106,9 @@ Impact:
   Estimated rework: {S/M/L}
   Scope change: {yes/no — describe if yes}
 
-Type APPROVE-REWORK to re-open Phase {N} and begin rework.
-Type DEFER to log as tech debt and continue to Phase 8 gate (P2/P3 only).
+Type APPROVE-REWORK to re-open Phase {N} and begin rework (a new plan version when an
+approved artifact has to change).
+Type DEFER to log it for a later plan version and continue to the feature gate (P2/P3 only).
 Type REJECT to close this defect as won't fix (requires rationale).
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
@@ -116,7 +117,7 @@ Type REJECT to close this defect as won't fix (requires rationale).
 
 ## Test execution report template
 
-Produced at the end of Phase 8 as the gate deliverable:
+Written into `test-report.md` at the end of Phase 8; the gate report quotes its verdict:
 
 ```markdown
 ## Test Execution Report
@@ -134,8 +135,8 @@ Project: {name}   Feature: {name}   Date: {date}   Environment: staging
 ### Defect Summary
 | ID      | Title        | Severity | Status  | Resolution |
 |---------|--------------|----------|---------|------------|
-| DEF-001 | …            | P2       | Fixed   | TASK-021   |
-| DEF-002 | …            | P3       | Deferred| Next sprint|
+| DEF-001 | …            | P2       | Fixed   | T-004      |
+| DEF-002 | …            | P3       | Deferred| Next plan version |
 
 ### Coverage
 - Unit tests:     {N} passing
@@ -159,10 +160,10 @@ Project: {name}   Feature: {name}   Date: {date}   Environment: staging
 
 The pipeline is complete when ALL of the following are true:
 
-- [ ] All 8 phases have status ✅ APPROVED
+- [ ] Phases 1 to 5 are approved, and every task of `dev-plan.md` is in `review`
 - [ ] Test execution report shows 100% P1 pass, 100% P2 pass (or deferred with approval)
 - [ ] Zero open P1 defects
 - [ ] Accessibility audit: zero WCAG 2.1 AA violations
 - [ ] Performance: all NFR thresholds met in staging
 - [ ] CI pipeline green on main branch
-- [ ] Human gives final `APPROVE` on Phase 8 gate
+- [ ] The feature gate report is posted and the owner has approved every task (`approve`)

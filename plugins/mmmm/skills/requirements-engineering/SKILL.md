@@ -111,7 +111,7 @@ starting with MVP (Release 1) stories, before moving to Phase 1.
 Before starting the loop, check whether a Business Domain Skill is present in context:
 
 ```
-IF a domain skill is active (e.g. thai-merchant-logistics-domain):
+IF a domain skill is active (a skill that holds the knowledge of the owner's industry):
   MODE = DOMAIN-ASSISTED
   - Domain skill generates initial answer for each layer
   - RE skill challenges, cross-checks, and surfaces gaps

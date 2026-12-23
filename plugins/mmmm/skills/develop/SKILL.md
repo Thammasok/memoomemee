@@ -17,8 +17,9 @@ names can still be called directly.
 
 ## 1. Find the plan
 
-Read `docs/todo.md` and find the feature's `docs/features/<feature>/v<version>/dev-plan.md`. If
-several plans are open and the user named none, list them and ask which.
+Read `docs/todo.md` and find the feature's `docs/features/<feature>/v<version>/dev-plan.md`. When
+the project has no `docs/todo.md`, list `docs/features/*/v*/dev-plan.md` instead. If several
+plans are open and the user named none, list them and ask which.
 
 ## 2. Check that development can start
 
@@ -26,7 +27,7 @@ Stop and say what is missing when any of these fails. Do not work around it.
 
 | Check | When it fails |
 |---|---|
-| `dev-plan.md` exists and its front matter says it is approved | Planning is not finished: point to `planning` |
+| `dev-plan.md` exists and its front matter says `status: approved` | `draft`, or no plan: planning is not finished, point to `planning`. `done`: the feature is released, say so |
 | `docs/overview/tech-stack.md` has a `decided` or `detected` row for what the plan's tasks use | Name the missing rows and ask the owner (`../orchestrator/refs/tech-stack.md`) |
 | The branch and working tree are what the project's git rule expects | Say what differs; do not stash, reset or switch branches without being asked |
 
@@ -44,4 +45,5 @@ Tell the owner in two lines which plan was found and how many tasks are in each 
 `orchestrator` (in Claude Code with the Skill tool; in other agents open
 `../orchestrator/SKILL.md`) and follow its pipeline loop. Development does not stop for review
 after each task. It stops when a task is blocked, or when every task is in `review`: then say that
-the feature is ready for `review`.
+the feature is ready for `review`. It may also stop between two tasks when the session has grown
+long; the plan holds the state, and "continue development" in a new session picks it up.

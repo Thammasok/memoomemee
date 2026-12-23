@@ -21,7 +21,8 @@ from evidence: the gate result, the test report, and the retrospective.
 
 ## 1. Find the plan
 
-Read `docs/todo.md` and the feature's `dev-plan.md`. List its tasks by status.
+Read `docs/todo.md` (or list `docs/features/*/v*/dev-plan.md` when the project has none) and the
+feature's `dev-plan.md`. List its tasks by status.
 
 ## 2. Check that the feature is ready
 
@@ -48,6 +49,6 @@ Pass the answer to `orchestrator` exactly as given:
 
 | Answer | Effect |
 |---|---|
-| `approve` or `approve T-XXX` | The task moves from `review` to `done`. When it was the last task of the plan, `orchestrator` releases as the project's git rule says. |
+| `approve` (every task) or `approve T-XXX` | The task moves from `review` to `done`. When it was the last task of the plan, `orchestrator` releases as the project's git rule says. |
 | `reject T-XXX: <notes>` | The task returns to `doing` with the notes. Say that the feature is back in development (`develop`) and will need the feature gate again. |
 | `accept <FEAT>-Rn` / `reject <FEAT>-Rn: <reason>` | A decision on a retrospective action: this belongs to `improve`. |

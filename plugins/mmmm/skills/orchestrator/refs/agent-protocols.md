@@ -1,24 +1,36 @@
 # Agent Protocols
 
-Detailed brief formats and expected response contracts per agent type.
+Detailed brief formats and expected response contracts per kind of task.
 
-## Agent role → installed skill
+## Who does a task
 
-`software-engineer` and `software-tester` are role labels in `dev-plan.html`. Resolve them to
-a real skill when assigning:
+The `agent:` line of a task names an installed skill (`refs/dev-plan-format.md` lists them), and
+that skill does the whole task: it builds it, commits it, and runs the task gate. Nothing is
+handed to a separate tester between `doing` and `review`.
 
-| Role | Skill to invoke |
+| `agent:` in the plan | Brief to use |
+|---|---|
+| `software-engineer-backend`, `web-developer`, `ai-engineer`, `devops-engineer`, or another installed engineering skill | Engineering task |
+| `software-tester-design` | Test design task |
+| `software-tester-automation` (the plan's last task) | Automate-tests task |
+
+When the plan names a skill that is not installed, do not improvise with another one: mark the
+task `blocked` with that reason and ask the owner.
+
+**Older plans** may use role labels instead of skill names. Resolve them when assigning, and
+write the skill name into the task's `agent:` line:
+
+| Role label | Skill |
 |---|---|
 | `software-engineer`, backend task (API, DB, ingestion, webhook) | `software-engineer-backend` |
 | `software-engineer`, UI task (React: Vite SPA, Next.js, React Router / Remix, TanStack Start or Astro) | `web-developer` |
 | `software-engineer`, another stack | the engineering skill installed for that stack |
 | `software-tester`, writing test code | `software-tester-automation` |
-| `software-tester`, running tests + triaging defects | `software-tester-execution` |
-| `reviewer` | Human — never delegate this |
+| `reviewer` | The owner. Never a skill, and not a task: review is once per feature |
 
 ---
 
-## software-engineer
+## Engineering task
 
 ### Brief Format
 ```
@@ -107,42 +119,74 @@ Response if blocked:
 
 ---
 
-## software-tester
+## Test design task
 
-### Brief Format
+The plan's `software-tester-design` task. It depends only on the requirements and the design,
+so it is ready first.
+
 ```
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
- TESTING TASK — T-XXX
+ TEST DESIGN TASK — T-XXX
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Title: [title]
-Verifying: T-YYY ([implementation task title])
 
-What was implemented:
-[Summary of T-YYY — what was built]
+Design the test cases for: [feature]
+Read: requirements.md, design.md, ux-design.md (when there is one), and the unit cases
+already in dev-plan.md (their ids are taken; do not reuse them)
 
-Run and verify all test cases from T-YYY:
+Write: docs/features/<feature>/v<version>/test-cases.md
+- TC-A (API), TC-C (component) and TC-E (end-to-end) cases, each with level, preconditions,
+  concrete input and expected result
+- a table that maps each engineering task's contract ids to the cases that automate them, and
+  names the engineering task that automates each TC-A / TC-C case
 
-Unit: TC-U-001, TC-U-002, ...
-Integration: TC-I-001, ...
-API: TC-A-001, TC-A-002, ...
+This task changes documents only, so it has no test gate.
 
-Additional test scope (if any):
-- Regression: the task gate of the test-gate rule must be green (the full suite runs at the feature gate)
-- Coverage threshold: >= [X]% on [component]
+Response when done:
+  "T-XXX done: [n] cases written | every acceptance criterion of requirements.md has a case"
+Response if blocked:
+  "T-XXX blocked: [requirement that cannot be tested as written]"
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+```
 
-Response when tests pass:
-  "T-XXX tests pass: [TC-U: X/X] [TC-I: X/X] [TC-A: X/X] | coverage: X%"
-Response if a test fails:
-  "T-XXX fail: [TC-id] — [what failed and why] | T-YYY needs rework"
+---
+
+## Automate-tests task
+
+The plan's last task, owned by `software-tester-automation`. Its gate is the full suite, so it
+is also the feature gate's first run.
+
+```
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ AUTOMATE-TESTS TASK — T-XXX
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Title: [title]
+
+Automate: the TC-E cases of test-cases.md, and any TC-A / TC-C case the mapping table shows
+no engineering task has automated
+Built by the earlier tasks:
+- T-001: [what was built, how to reach it in a test]
+
+Write: the specs, and docs/features/<feature>/v<version>/test-report.md with pass/fail per
+TC id and the numbers of the full-suite run
+
+Gate: the FULL suite of the test-gate rule on HEAD (every step, the whole end-to-end run),
+not the task gate. A failure caused by an earlier task is fixed at its cause, in its own
+commit, and the whole suite runs again.
+
+Response when done:
+  "T-XXX done: [n]/[n] cases automated | full suite green at <sha> | report: test-report.md"
+Response if a product bug is found:
+  "T-XXX fail: [TC-id] — [what failed and why] | caused by T-YYY"
 Response if blocked:
   "T-XXX blocked: [reason]"
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ```
 
 ### Expected Completions
-- Every TC-* from T-YYY verified: explicit pass or fail per ID
-- Coverage report attached if threshold is set
-- Clear pass/fail summary in response message
+- Every case of `test-cases.md` has an automated test that carries its id, or a line in the
+  report that says why it is not automated
+- Full suite green on `HEAD`, the run's sha and numbers in the report
 
 ---
 
@@ -168,22 +212,23 @@ Please verify:
 - [ ] Documentation updated if needed
 
 Commands:
-  approve T-XXX          → mark done, unblock dependents
+  approve                → every task in review is done; release
+  approve T-XXX          → mark that task done
   reject T-XXX: [notes]  → send back for rework with notes
 ```
 
 ### What Orchestrator Does with Response
 
-**approve T-XXX:**
-- Status → `done`
-- Update `dev-plan.html`
-- Check if any blocked or backlog tasks are now unblocked
-- Resume pipeline loop
+**approve / approve T-XXX:**
+- Status → `done` in `dev-plan.md` (the one `status:` line of each task)
+- Nothing is unblocked by this: dependents were already free when the task reached `review`
+- When it was the plan's last task, release (`SKILL.md`, Step 7)
 
 **reject T-XXX: [notes]:**
 - Add `review_notes` field to task
 - Status → `doing`
-- Re-issue engineering brief with review notes prepended:
+- Re-issue the task's brief with review notes prepended; when the task is back in `review`,
+  the feature gate runs again:
   ```
   ⚠️ REWORK REQUIRED
   Review feedback: [notes]
@@ -200,7 +245,7 @@ When a task has been `blocked` for more than the session (human hasn't responded
 2. Include the `blocked_reason` prominently
 3. Suggest possible resolutions if inferrable:
    - Missing credentials → "Check with DevOps / env config"
-   - Unclear requirement → "Return to solution-planner Phase 1"
+   - Unclear requirement → "Decide it here, or return to planning for a new plan version"
    - External dependency → "Track in blockers log"
 
 Never auto-unblock or skip a blocked task.
