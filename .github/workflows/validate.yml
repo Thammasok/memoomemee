@@ -1,0 +1,28 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  skills:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Frontmatter, limits, file references, portability, eval coverage. No model calls.
+      - run: node scripts/validate.mjs
+      # The same repository as the cross-agent installer sees it: all skills must be found.
+      - name: Installer finds every skill
+        run: |
+          expected=$(find plugins -name SKILL.md | wc -l | tr -d ' ')
+          mkdir -p "$RUNNER_TEMP/project" && cd "$RUNNER_TEMP/project"
+          npx --yes skills add "$GITHUB_WORKSPACE" --skill '*' --agent codex --agent opencode --agent claude-code --copy --yes
+          for dir in .agents/skills .claude/skills; do
+            found=$(find "$dir" -name SKILL.md | wc -l | tr -d ' ')
+            echo "$dir: $found of $expected"
+            test "$found" = "$expected"
+          done
