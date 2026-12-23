@@ -1,4 +1,37 @@
+# OS
 .DS_Store
+Thumbs.db
+
+# Node
 node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Python (skill scripts)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Eval output
 evals/results/
 plugins/*/evals/results/
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
+
+# Editors
+.vscode/
+.idea/
+*.swp
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Logs / temp
+*.log
+tmp/
