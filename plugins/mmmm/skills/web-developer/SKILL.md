@@ -107,6 +107,8 @@ Read only what the task needs — each file is self-contained.
 | Forms (React Hook Form + Zod) | `references/forms.md` |
 | UI system (Tailwind tokens, shadcn/ui, Radix, dark mode) | `references/ui-system.md` |
 | Node-based UIs (React Flow / `@xyflow/react`) | `references/react-flow.md` |
+| Rich text editors: Tiptap v3 extensions, React node views, command chains | `references/tiptap.md` |
+| ProseMirror, the engine under Tiptap: schema, state, transactions, plugins | `references/prosemirror.md` |
 | Unit & component testing (Vitest, RTL, MSW) | `references/testing.md` |
 | E2E testing (Playwright: what a web change must keep in step; the full guide is in `software-tester-automation`) | `references/e2e-playwright.md` |
 

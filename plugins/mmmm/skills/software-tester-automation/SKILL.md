@@ -57,6 +57,17 @@ Read the relevant reference file before writing non-trivial test code:
 | Frontend Component — React UI | React Testing Library + Vitest | `references/component-frontend.md` |
 | E2E — full browser journeys | Playwright | `references/e2e-playwright.md` |
 
+Practices that apply at every level:
+
+| Topic | Reference file |
+|---|---|
+| TDD: red-green-refactor, why the test comes first, rationalizations to refuse | `references/tdd.md` |
+| Testing through public boundaries, independent tests | `references/test-boundary-only.md` |
+| Test doubles: dummy, fake, stub, spy, mock, and what not to mock | `references/mockist-testing.md` |
+| E2E isolation: mock and real-backend modes, database reset, grouping, auth state, dynamic dates | `references/e2e-test-isolation.md` |
+| Parallel E2E on a real database: one database, backend and frontend per Playwright worker | `references/parallel-test-infrastructure.md` |
+| Seed data for tests that share a database and run in order | `references/sequential-test-data.md` |
+
 Read **only** the files relevant to the task. Skip irrelevant ones.
 
 ---
