@@ -1,6 +1,6 @@
 {
   "name": "mmmm",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A planning → design → dev-plan → TDD → review workflow: 20 skills: five entry points (discovery, planning, develop, review, improve) and 15 specialists for requirements, architecture, orchestration, backend, React, AI, DevOps, testing and process improvement",
   "author": { "name": "Charanchai Nutz" },
   "repository": "https://github.com/Thammasok/memoomemee",
