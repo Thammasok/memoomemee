@@ -15,6 +15,7 @@ This skill leans on rules each project defines for itself. Read them once at sta
 |---|---|---|
 | Test gate: what runs after each task and before review | `.claude/rules/test-gate.md` or the project instructions file (`CLAUDE.md` / `AGENTS.md`) | `refs/test-gate.md` |
 | Git: branch, commits, tags, who pushes and deploys | `.claude/rules/git.md` or the project instructions file | `refs/git-workflow.md` |
+| Handbook: what each released version of the system and of each feature is | `docs/handbook/README.md`, or the git rule | `refs/handbook.md` |
 | Tech stack: the technology for each concern, and the commands for lint, type-check, tests, build, end-to-end | `docs/overview/tech-stack.md` | create it from `refs/tech-stack.md`: fill it from the code and ask the owner to confirm once |
 
 A project rule wins over this skill and over the defaults. "The test-gate rule" and "the git rule"
@@ -190,12 +191,17 @@ When the owner's answer moves the **last** task of the plan to `done`:
    MAJOR or `v1.0.0` is the owner's call) with the package versions, the plan's front matter
    `status: done` and the row's "Gate reached" set to `Released as vX.Y.Z`; create the annotated
    tag. Whether to tag and push without asking is the project's rule; with no rule, ask first.
-3. Update what the project keeps per release (a changelog, a handbook, release notes), in its
-   own commit.
+3. Write the handbook for the release, after the tag so it names the real release: what the
+   feature now is and what changed from the version before, the release index, the architecture
+   and the earlier ADRs this release replaced (the project's handbook rule; default
+   `refs/handbook.md`, which also says what to do when the project has no handbook yet). One
+   commit, `docs(handbook): describe <feature> as release vX.Y.Z`. Update anything else the
+   project keeps per release (a changelog, release notes) the same way.
 4. Tell the owner the tag and the commits. Deploying is the owner's unless the project's rule
    says otherwise: never start a deploy yourself.
 
-A one-off bug fix outside a plan gets a PATCH tag the same way once its full-suite gate is green.
+A one-off bug fix outside a plan gets a PATCH tag the same way once its full-suite gate is green,
+and a history line in the handbook instead of a new version section (`refs/handbook.md`).
 
 ### Step 8 — Repeat
 Return to Step 1 after each status change.
@@ -307,3 +313,4 @@ When complete, report back:
 | `refs/agent-protocols.md` | Detailed brief formats per kind of task and expected response formats |
 | `refs/test-gate.md`, `refs/git-workflow.md`, `refs/tech-stack.md` | The defaults, when the project has no rule of its own |
 | `refs/retrospective.md` | The retrospective template and the open list, at the feature gate |
+| `refs/handbook.md` | The handbook: layout, the feature page, and how to update it after a release tag |

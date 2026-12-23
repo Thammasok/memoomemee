@@ -270,7 +270,7 @@ again.
 retrospective's actions go to the `process-improver` skill, which edits the skills and rules
 before the next feature starts; after every third feature it also reviews the whole process.
 When the owner has approved every task, the release commit and version tag are created as the
-project's git rule says (`orchestrator` skill, Step 7). Before Phase 1 of a new feature, check
+project's git rule says, and the handbook is updated for that tag (`orchestrator` skill, Step 7). Before Phase 1 of a new feature, check
 `docs/overview/retrospectives.md` for `accepted` rows not yet applied and say so.
 
 ---
