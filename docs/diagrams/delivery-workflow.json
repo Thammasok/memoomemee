@@ -1,0 +1,198 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Software delivery workflow",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "define",
+      "label": "Define"
+    },
+    {
+      "id": "build",
+      "label": "Plan and build"
+    },
+    {
+      "id": "verify",
+      "label": "Verify"
+    },
+    {
+      "id": "owner",
+      "label": "Owner"
+    }
+  ],
+  "mainPath": [
+    "requirements",
+    "design",
+    "test_design",
+    "tasks",
+    "engineering",
+    "automation",
+    "execution",
+    "gate"
+  ],
+  "nodes": [
+    {
+      "id": "requirements",
+      "lane": "define",
+      "col": 0,
+      "type": "external",
+      "label": "1 Requirements",
+      "sublabel": "requirements-engineering",
+      "width": 128
+    },
+    {
+      "id": "design",
+      "lane": "define",
+      "col": 1,
+      "type": "external",
+      "label": "2 System design",
+      "sublabel": "solution-architecture",
+      "width": 128
+    },
+    {
+      "id": "contracts",
+      "lane": "define",
+      "col": 2,
+      "type": "messagebus",
+      "label": "2.5 Contracts",
+      "sublabel": "domain-contract-designer",
+      "width": 128
+    },
+    {
+      "id": "test_design",
+      "lane": "build",
+      "col": 2,
+      "type": "cloud",
+      "label": "3 Test design",
+      "sublabel": "software-tester-design",
+      "width": 128
+    },
+    {
+      "id": "tasks",
+      "lane": "build",
+      "col": 3,
+      "type": "cloud",
+      "label": "4-5 Task plan",
+      "sublabel": "orchestrator",
+      "width": 128
+    },
+    {
+      "id": "engineering",
+      "lane": "build",
+      "col": 4,
+      "type": "backend",
+      "label": "6 Engineering",
+      "sublabel": "web-developer + software-engineer-backend",
+      "width": 236
+    },
+    {
+      "id": "automation",
+      "lane": "verify",
+      "col": 4,
+      "type": "database",
+      "label": "7 Test automation",
+      "sublabel": "software-tester-automation",
+      "width": 128
+    },
+    {
+      "id": "execution",
+      "lane": "verify",
+      "col": 5,
+      "type": "database",
+      "label": "8 Test execution",
+      "sublabel": "software-tester-execution",
+      "width": 128
+    },
+    {
+      "id": "gate",
+      "lane": "owner",
+      "col": 5,
+      "type": "security",
+      "label": "Feature gate",
+      "sublabel": "approve or reject",
+      "tag": "human",
+      "width": 128
+    }
+  ],
+  "edges": [
+    {
+      "from": "requirements",
+      "to": "design"
+    },
+    {
+      "from": "design",
+      "to": "test_design"
+    },
+    {
+      "from": "design",
+      "to": "contracts",
+      "label": "2+ domains",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "from": "contracts",
+      "to": "test_design",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
+      "from": "test_design",
+      "to": "tasks"
+    },
+    {
+      "from": "tasks",
+      "to": "engineering"
+    },
+    {
+      "from": "engineering",
+      "to": "automation"
+    },
+    {
+      "from": "automation",
+      "to": "execution"
+    },
+    {
+      "from": "execution",
+      "to": "gate",
+      "label": "full suite green",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "A human gate after every phase",
+      "items": [
+        "Each phase ends with an artifact the owner approves",
+        "Development tasks are reviewed once per feature, at the feature gate",
+        "Only the owner marks a task done"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "One file per phase",
+      "items": [
+        "Artifacts are written to docs/features/<feature>/v<version>/",
+        "Living documents such as tech-stack.md stay in docs/overview/",
+        "Work can stop and resume at any phase boundary"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "The project's rules win",
+      "items": [
+        "skill-orchestrator runs the pipeline phase by phase",
+        "Engineering skills read docs/overview/tech-stack.md first",
+        "A project rule overrides a skill's default"
+      ]
+    }
+  ]
+}
