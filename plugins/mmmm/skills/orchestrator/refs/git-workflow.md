@@ -37,9 +37,9 @@ approved by the owner), not a single task.
    `status: done`), then an annotated tag on it:
    `git tag -a vX.Y.Z -m "vX.Y.Z: <feature> (docs/features/<feature>/v<plan-version>)"`.
 3. Tell the owner the tag, the commit and a one-line summary.
-4. Handbook: after the tag, describe the release in the project's handbook, in its own
-   `docs(handbook): ...` commit (default: `handbook.md` beside this file). It is written after the
-   tag, not at the feature gate, so it names the real release.
+4. Handbook: add the tag to it (the release row, and the `tag` of the feature's version), in a
+   `docs(handbook): record release vX.Y.Z` commit. The page itself was written when the feature
+   became `done`, before any release (`handbook.md` beside this file).
 
 SemVer: each finished feature plan is a MINOR bump; a fix to an already-tagged feature that adds no
 behaviour is a PATCH; a MAJOR (and `v1.0.0`) is the owner's call. The tag version is the product

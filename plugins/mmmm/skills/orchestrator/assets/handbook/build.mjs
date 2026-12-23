@@ -20,14 +20,14 @@ const CDN = {
 // UI text. A language without an entry here uses English; content/site.mjs `ui` overrides any of it.
 const UI = {
   en: {
-    home: 'Releases', product: 'Product', architecture: 'Architecture', features: 'Features', stack: 'Tech stack', adr: 'ADRs', development: 'Development',
-    intro: 'What each released version of the system and of each feature is, and what changed from the version before. The development documents in docs/features/ record how each version was planned and built.',
-    releases: 'Release history', tag: 'Tag', date: 'Date', what: 'What shipped', plan: 'Plan', page: 'Handbook page', archCol: 'Architecture', pending: 'not written yet', none: 'Nothing here yet.',
-    changed: 'What changed in this version', kind: 'Kind', item: 'What', why: 'Why', details: 'Details', diagrams: 'Diagrams', history: 'Fixes and small releases', docs: 'Development documents', noChange: 'No change.',
+    home: 'Home', product: 'Product', architecture: 'Architecture', features: 'Features', stack: 'Tech stack', adr: 'ADRs', development: 'Development',
+    intro: 'What each finished version of the system and of each feature is, and what changed from the version before. The development documents in docs/features/ record how each version was planned and built.',
+    finished: 'Finished feature versions', notReleased: 'not released', releases: 'Release history', tag: 'Tag', date: 'Date', what: 'What shipped', plan: 'Plan', page: 'Handbook page', archCol: 'Architecture', pending: 'not written yet', none: 'Nothing here yet.',
+    changed: 'What changed in this version', kind: 'Kind', item: 'What', why: 'Why', details: 'Details', diagrams: 'Diagrams', history: 'Fixes after the plan', docs: 'Development documents', noChange: 'No change.',
     kinds: { added: 'Added', changed: 'Changed', removed: 'Removed', same: 'Same' },
     sections: { overview: 'Overview', rules: 'Business rules', data: 'Data', api: 'API', screens: 'Screens', decisions: 'Decisions', limits: 'Limits and findings', tests: 'Tests' },
-    archIntro: 'The whole system, one section per architecture version. A new version starts at the release where a whole component, an outside system, a background job or the hosting changed.',
-    archReleases: 'Releases in this version', since: 'Since',
+    archIntro: 'The whole system, one section per architecture version. A new version starts with the plan that changed a whole component, an outside system, a background job or the hosting.',
+    archReleases: 'Plans and releases in this version', planOrTag: 'Plan or tag', since: 'Since',
     problem: 'The problem', who: 'Who it is for', not: 'What it is not', surfaces: 'Where the user works', surface: 'Page or entry point', does: 'What you do there', concepts: 'Key concepts', concept: 'Concept', meaning: 'Meaning',
     goals: 'Goals against what shipped', goal: 'Goal', status: 'Status', note: 'Note', goalStatus: { done: 'Done', partial: 'Partly', open: 'Not yet' },
     promises: 'What the product promises', outOfScope: 'Out of scope', questions: 'Open questions', question: 'Question', answer: 'Answer', stillOpen: "Still open: the owner's to decide", sources: 'Sources',
@@ -41,14 +41,14 @@ const UI = {
     open: 'Open on the git host', close: 'Close', loading: 'Loading…', failed: 'Could not load the document. Serve the handbook (node docs/handbook/serve.mjs) or open the file itself:', built: 'Built',
   },
   th: {
-    home: 'Release', product: 'ผลิตภัณฑ์', architecture: 'สถาปัตยกรรม', features: 'ฟีเจอร์', stack: 'Tech stack', adr: 'ADR', development: 'การพัฒนา',
-    intro: 'สภาพของระบบและของแต่ละฟีเจอร์ในแต่ละเวอร์ชันที่ release แล้ว และสิ่งที่เปลี่ยนจากเวอร์ชันก่อน ส่วนเอกสารพัฒนาใน docs/features/ บันทึกว่าแต่ละเวอร์ชันวางแผนและสร้างอย่างไร',
-    releases: 'ประวัติ release', tag: 'Tag', date: 'วันที่', what: 'สิ่งที่ส่งมอบ', plan: 'แผน', page: 'หน้าในคู่มือ', archCol: 'สถาปัตยกรรม', pending: 'ยังไม่ได้เขียน', none: 'ยังไม่มีข้อมูล',
-    changed: 'สิ่งที่เปลี่ยนในเวอร์ชันนี้', kind: 'ประเภท', item: 'อะไร', why: 'เหตุผล', details: 'รายละเอียด', diagrams: 'แผนภาพ', history: 'การแก้ไขและ release ย่อย', docs: 'เอกสารพัฒนา', noChange: 'ไม่เปลี่ยน',
+    home: 'หน้าแรก', product: 'ผลิตภัณฑ์', architecture: 'สถาปัตยกรรม', features: 'ฟีเจอร์', stack: 'Tech stack', adr: 'ADR', development: 'การพัฒนา',
+    intro: 'สภาพของระบบและของแต่ละฟีเจอร์ในแต่ละเวอร์ชันที่ทำเสร็จแล้ว และสิ่งที่เปลี่ยนจากเวอร์ชันก่อน ส่วนเอกสารพัฒนาใน docs/features/ บันทึกว่าแต่ละเวอร์ชันวางแผนและสร้างอย่างไร',
+    finished: 'เวอร์ชันของฟีเจอร์ที่ทำเสร็จแล้ว', notReleased: 'ยังไม่ release', releases: 'ประวัติ release', tag: 'Tag', date: 'วันที่', what: 'สิ่งที่ส่งมอบ', plan: 'แผน', page: 'หน้าในคู่มือ', archCol: 'สถาปัตยกรรม', pending: 'ยังไม่ได้เขียน', none: 'ยังไม่มีข้อมูล',
+    changed: 'สิ่งที่เปลี่ยนในเวอร์ชันนี้', kind: 'ประเภท', item: 'อะไร', why: 'เหตุผล', details: 'รายละเอียด', diagrams: 'แผนภาพ', history: 'การแก้ไขหลังแผน', docs: 'เอกสารพัฒนา', noChange: 'ไม่เปลี่ยน',
     kinds: { added: 'เพิ่ม', changed: 'เปลี่ยน', removed: 'ลบ', same: 'เหมือนเดิม' },
     sections: { overview: 'ภาพรวม', rules: 'กฎทางธุรกิจ', data: 'ข้อมูล', api: 'API', screens: 'หน้าจอ', decisions: 'การตัดสินใจ', limits: 'ข้อจำกัดและ finding', tests: 'การทดสอบ' },
-    archIntro: 'ทั้งระบบ หนึ่งหัวข้อต่อหนึ่งเวอร์ชันของสถาปัตยกรรม เวอร์ชันใหม่เริ่มที่ release ที่ component ทั้งตัว ระบบภายนอก งานเบื้องหลัง หรือ hosting เปลี่ยน',
-    archReleases: 'Release ในเวอร์ชันนี้', since: 'ตั้งแต่',
+    archIntro: 'ทั้งระบบ หนึ่งหัวข้อต่อหนึ่งเวอร์ชันของสถาปัตยกรรม เวอร์ชันใหม่เริ่มที่แผนที่เปลี่ยน component ทั้งตัว ระบบภายนอก งานเบื้องหลัง หรือ hosting',
+    archReleases: 'แผนและ release ในเวอร์ชันนี้', planOrTag: 'แผนหรือ tag', since: 'ตั้งแต่',
     problem: 'ปัญหาที่แก้', who: 'สำหรับใคร', not: 'สิ่งที่ไม่ใช่', surfaces: 'จุดที่ผู้ใช้ทำงาน', surface: 'หน้าหรือจุดเข้าใช้', does: 'ทำอะไรได้', concepts: 'แนวคิดหลัก', concept: 'แนวคิด', meaning: 'ความหมาย',
     goals: 'เป้าหมายเทียบกับที่ทำแล้ว', goal: 'เป้าหมาย', status: 'สถานะ', note: 'หมายเหตุ', goalStatus: { done: 'ทำแล้ว', partial: 'ทำบางส่วน', open: 'ยังไม่ทำ' },
     promises: 'สิ่งที่ผลิตภัณฑ์รับประกัน', outOfScope: 'นอกขอบเขต', questions: 'คำถามที่ยังเปิดอยู่', question: 'คำถาม', answer: 'คำตอบ', stillOpen: 'ยังเปิดอยู่: รอ owner ตัดสิน', sources: 'ที่มา',
@@ -147,7 +147,7 @@ export async function build({ only } = {}) {
     const feature = (await import(pathToFileURL(join(featureDir, f)).href)).default
     if (feature?.slug) features.push(feature)
   }
-  features.sort((a, b) => byVersion(a.versions?.[0]?.tag ?? 'v999', b.versions?.[0]?.tag ?? 'v999') || a.slug.localeCompare(b.slug))
+  features.sort((a, b) => String(a.versions?.[0]?.date ?? '9').localeCompare(String(b.versions?.[0]?.date ?? '9')) || a.slug.localeCompare(b.slug))
 
   const PLANS = plans()
   const TODO = todo()
@@ -179,7 +179,7 @@ export async function build({ only } = {}) {
       }
       for (const [kind] of v.ledger ?? []) if (!KINDS.includes(kind)) problem(`${where}: ${v.v} ledger has kind ${kind}`)
     }
-    for (const h of f.history ?? []) if (!tagOf.has(h.tag)) problem(`${where}: history names ${h.tag}, which is not in content/releases.mjs`)
+    for (const h of f.history ?? []) if (h.tag && !tagOf.has(h.tag)) problem(`${where}: history names ${h.tag}, which is not in content/releases.mjs`)
   }
   for (const a of architecture) if (a.tag && !tagOf.has(a.tag)) problem(`content/architecture.mjs: ${a.id} names ${a.tag}, which is not in content/releases.mjs`)
   for (const [key, s] of Object.entries(adrStatus)) {
@@ -259,12 +259,14 @@ ${body}
     // ------------------------------------------------------------ index: every release
     const featureOfPlan = (plan) => features.find((f) => plan && f.slug === plan.split('/')[0] && f.versions?.some((v) => v.v === plan.split('/')[1]))
     page('index', ui.home, `<h1>${esc(t(site.name))}</h1><p class="lead">${T(site.intro ?? ui.intro)}</p>
-<h2>${esc(ui.releases)}</h2>
+<h2>${esc(ui.finished)}</h2>
+${table([ui.feature, ui.version, ui.date, ui.what, ui.release], features.flatMap((f) => (f.versions ?? []).map((v) => ({ f, v }))).sort((a, b) => String(b.v.date ?? '').localeCompare(String(a.v.date ?? ''))).map(({ f, v }) => `<tr><td><a href="${file(`features/${f.slug}`)}#${esc(v.v)}">${T(f.name)}</a></td><td class="mono">${esc(v.v)}</td><td class="mono">${esc(v.date ?? '')}</td><td>${T(v.summary)}</td><td class="mono">${v.tag ? esc(v.tag) : `<span class="muted">${esc(ui.notReleased)}</span>`}</td></tr>`))}
+${releases.length ? `<h2>${esc(ui.releases)}</h2>
 ${table([ui.tag, ui.date, ui.what, ui.plan, ui.archCol, ui.page], [...releases].reverse().map((r) => {
       const f = featureOfPlan(r.plan) ?? features.find((x) => x.history?.some((h) => h.tag === r.tag))
       const arch = architecture.find((a) => a.tag === r.tag)
       return `<tr><td class="mono">${esc(r.tag)}</td><td class="mono">${esc(r.date)}</td><td>${T(r.title)}</td><td class="mono">${esc(r.plan ?? '')}</td><td>${arch ? `<a href="${file('architecture')}#${esc(arch.id)}">${esc(arch.id)}</a>` : ''}</td><td>${f ? `<a href="${file(`features/${f.slug}`)}${r.plan ? `#${esc(r.plan.split('/')[1])}` : ''}">${T(f.name)}</a>` : r.plan ? `<span class="muted">${esc(ui.pending)}</span>` : ''}</td></tr>`
-    }))}`)
+    }))}` : ''}`)
 
     // ------------------------------------------------------------ features
     page('features/index', ui.features, `<h1>${esc(ui.features)}</h1>
@@ -279,7 +281,7 @@ ${features.length ? `<div class="cards">${features.map((f) => `<a class="card" h
         const plan = PLANS.find((p) => p.key === `${f.slug}/${v.v}`)
         const planAdrs = ADRS.filter((a) => a.slug === f.slug && a.v === v.v)
         return `<section class="panel" id="panel-${esc(v.v)}" role="tabpanel">
-<div class="meta"><span class="mono">${esc(v.v)}</span><span class="mono">${esc(v.tag ?? '')}</span><span class="mono">${esc(v.date ?? '')}</span></div>
+<div class="meta"><span class="mono">${esc(v.v)}</span>${v.tag ? `<span class="mono">${esc(v.tag)}</span>` : `<span>${esc(ui.notReleased)}</span>`}<span class="mono">${esc(v.date ?? '')}</span></div>
 <p class="summary">${T(v.summary)}</p>
 ${v.note ? `<p class="note">${T(v.note)}</p>` : ''}
 ${plan ? `<div class="docs"><span class="muted">${esc(ui.docs)}</span>${docLinks(rel, plan.docs)}</div>` : ''}
@@ -292,7 +294,7 @@ ${v.diagrams?.length ? `<h2>${esc(ui.diagrams)}</h2>${v.diagrams.map((d) => diag
 ${planAdrs.length ? `<h2>${esc(ui.adrOfPlan)}</h2>${adrTable(rel, planAdrs, false)}` : ''}
 </section>`
       }).join('')
-      const history = f.history?.length ? `<h2>${esc(ui.history)}</h2>${table([ui.tag, ui.date, ui.what], f.history.map((h) => `<tr><td class="mono">${esc(h.tag)}</td><td class="mono">${esc(h.date)}</td><td>${T(h.summary)}</td></tr>`))}` : ''
+      const history = f.history?.length ? `<h2>${esc(ui.history)}</h2>${table([ui.tag, ui.date, ui.what], f.history.map((h) => `<tr><td class="mono">${esc(h.tag ?? '')}</td><td class="mono">${esc(h.date)}</td><td>${T(h.summary)}</td></tr>`))}` : ''
       page(`features/${f.slug}`, t(f.name), `<h1>${T(f.name)}</h1><p class="lead">${T(f.intro)}</p>
 <div class="tabs" role="tablist">${tabs}</div>${panels}${history}`)
     }
@@ -301,10 +303,10 @@ ${planAdrs.length ? `<h2>${esc(ui.adrOfPlan)}</h2>${adrTable(rel, planAdrs, fals
     // ------------------------------------------------------------ architecture
     page('architecture', ui.architecture, `<h1>${esc(ui.architecture)}</h1><p class="lead">${esc(ui.archIntro)}</p>
 ${architecture.length ? [...architecture].reverse().map((a) => `<h2 id="${esc(a.id)}">${esc(a.id)} · ${T(a.title)}</h2>
-<div class="meta"><span>${esc(ui.since)} <span class="mono">${esc(a.tag ?? '')}</span></span><span class="mono">${esc(a.date ?? '')}</span></div>
+<div class="meta">${a.tag ? `<span>${esc(ui.since)} <span class="mono">${esc(a.tag)}</span></span>` : ''}<span class="mono">${esc(a.date ?? '')}</span></div>
 <p class="summary">${T(a.summary)}</p>
 ${a.diagram ? diagram(a.diagram) : ''}${ledger(a.ledger)}${list(a.notes)}
-${a.releases?.length ? `<h3 style="margin-top:1.2rem">${esc(ui.archReleases)}</h3>${table([ui.tag, ui.what], a.releases.map(([tag, what]) => `<tr><td class="mono">${esc(tag)}</td><td>${T(what)}</td></tr>`))}` : ''}`).join('') : `<p class="muted">${esc(ui.none)}</p>`}`)
+${a.releases?.length ? `<h3 style="margin-top:1.2rem">${esc(ui.archReleases)}</h3>${table([ui.planOrTag, ui.what], a.releases.map(([tag, what]) => `<tr><td class="mono">${esc(tag)}</td><td>${T(what)}</td></tr>`))}` : ''}`).join('') : `<p class="muted">${esc(ui.none)}</p>`}`)
 
     // ------------------------------------------------------------ product
     const featureLinks = (list) => (list ?? []).map((s) => { const f = features.find((x) => x.slug === s); return f ? `<a href="${file(`features/${s}`)}">${T(f.name)}</a>` : esc(s) }).join(', ')

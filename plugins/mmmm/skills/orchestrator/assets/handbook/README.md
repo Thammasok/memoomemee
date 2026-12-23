@@ -2,13 +2,13 @@
 
 System documentation for developers and product owners, as HTML. It is kept apart from the
 development documents in `docs/features/`: those record how each version was planned and built,
-while the handbook shows what each released version of the system and of each feature **is**, and
+while the handbook shows what each finished version of the system and of each feature **is**, and
 what changed from the version before. Open `index.html`, or run `node docs/handbook/serve.mjs`
 (http://127.0.0.1:4400/handbook/) so a page can preview the development documents of this checkout.
 
 | Page | What it shows | Where it comes from |
 |---|---|---|
-| `index.<lang>.html` | Every release tag, its plan, its architecture version and its handbook page | `content/releases.mjs` |
+| `index.<lang>.html` | Every finished feature version, and every release tag with its plan and its architecture version | `content/features/`, `content/releases.mjs` |
 | `product.<lang>.html` | The product for its owner: the problem, where the user works, the goals against what shipped, the promises, what is out of scope, the open questions | `content/product.mjs`, written from the project's brief |
 | `architecture.<lang>.html` | The whole system, one section per architecture version: a diagram, a change ledger, the releases inside it | `content/architecture.mjs` |
 | `features/<feature>.<lang>.html` | One feature, one tab per plan version: summary, development documents, change ledger, diagrams, 8 detail sections, the plan's ADRs, fixes | `content/features/<feature>.mjs` |
@@ -20,7 +20,7 @@ what changed from the version before. Open `index.html`, or run `node docs/handb
 
 ```
 node docs/handbook/build.mjs    # every page; refuses to write when the content names something that does not exist
-node docs/handbook/check.mjs    # build, then check the links between pages and what is released but not described
+node docs/handbook/check.mjs    # build, then check the links between pages and what is done but not described (--strict: fail on it)
 node docs/handbook/serve.mjs    # serve docs/ on 127.0.0.1 for the document previews (read-only)
 ```
 
@@ -43,7 +43,7 @@ are in the code, in every language.
 ## Writing a feature page
 
 One file per feature, `content/features/<feature>.mjs`, named as its folder in `docs/features/`.
-One entry in `versions` per released plan version, oldest first:
+One entry in `versions` per finished plan version, oldest first:
 
 ```js
 export default {
@@ -52,7 +52,7 @@ export default {
   intro: 'One or two sentences: what the feature does for its user.',
   versions: [
     {
-      v: 'v1.0', tag: 'v0.4.0', date: '2026-01-31',
+      v: 'v1.0', date: '2026-01-31',  // tag: 'v0.4.0' is added when a release contains it
       summary: 'One sentence on this version.',
       note: 'Optional: a caveat about the tag or the sources.',
       ledger: [                       // what changed from the version before
@@ -81,8 +81,8 @@ export default {
 
 - The first version describes the whole feature. Each later one describes what it changed, and a
   section where nothing changed is `['same', []]`.
-- Facts come from the plan's documents **and** the code at the tag (`git show <tag>:<path>`).
-  Where they disagree the code wins, and a `note` says so.
+- Facts come from the plan's documents **and** the code. Where they disagree the code wins, and
+  a `note` says so.
 - **Rules** are the business rules as they behave: what is allowed, refused, counted or flagged,
   with the error code where the outcome is an API answer. **Decisions** lists the plan's ADR ids,
   one line each. **Limits** lists what the version does not do and the findings left open.
@@ -90,50 +90,60 @@ export default {
 - A diagram earns its place when the feature has tables (`erDiagram`), a transaction or a call out
   (`sequenceDiagram`), a rule with several outcomes (`flowchart`) or states (`stateDiagram-v2`).
   At most 9 nodes, plain words in the boxes, business conditions only. A UI-only feature may have none.
-- Counts (tables, endpoints, modules) come from the code at the tag, never from memory.
+- Counts (tables, endpoints, modules) come from the code, never from memory.
 
 ## Keeping it current
 
-The handbook is updated right after a release tag exists, so it names the real release. It is one
-commit, `docs(handbook): describe <feature> as release vX.Y.Z`, with `content/` and the generated
-HTML, pushed with the tag when the project's git rule says the agent pushes.
+A feature page is written when the feature's row in `docs/todo.md` becomes `done` (the owner has
+approved every task), in the same step, whether or not a release follows. A plan that is `done`
+with no version on its feature page is unfinished: `check.mjs` warns about it, and
+`check.mjs --strict` fails.
 
-### A feature release (a finished plan)
+### A feature becomes `done`
 
 1. **Read what changed.** The plan's documents in `docs/features/<feature>/v<x.y>/`, then the code:
-   `git diff <previous tag>..<tag> --stat` and `git show <tag>:<path>` for the files that matter
-   (migrations, routes, services, the domain). Read the diff between the two tags, not the plan
-   alone: a tag can carry code from another plan, and the code can differ from the design.
-2. **Feature page.** Add the `versions` entry to `content/features/<feature>.mjs`: the ledger, the
-   8 sections and only the diagrams that changed. A new feature gets a new file.
-3. **Release row.** Add `{ tag, date, title, plan: '<feature>/v<x.y>' }` to the end of
-   `content/releases.mjs`.
-4. **Architecture.** Did a whole component, an outside system, a background job or the hosting
-   change? If not, add `[tag, 'what it changed']` to the `releases` of the current version in
-   `content/architecture.mjs` (a release that changes no structure says so). If so, add a version:
+   `git diff <commit before the feature>..HEAD --stat` and the files that matter (migrations,
+   routes, services, the domain). Read the diff, not the plan alone: the code can differ from the
+   design. Where they disagree the code wins, and a `note` says so.
+2. **Feature page.** Add the `versions` entry to `content/features/<feature>.mjs`, with `date` (the
+   day it became `done`) and no `tag`: the ledger, the 8 sections and only the diagrams that
+   changed. A new feature gets a new file.
+3. **Architecture.** Did a whole component, an outside system, a background job or the hosting
+   change? If not, add a line for this plan to the `releases` of the current version in
+   `content/architecture.mjs` (a plan that changes no structure says so). If so, add a version:
    its diagram of the system as it now is, and a ledger of what was added, changed and removed.
-5. **ADR status.** Read the plan's ADRs and the diff against the earlier ones. When the release
+4. **ADR status.** Read the plan's ADRs and the diff against the earlier ones. When the plan
    replaces, changes or removes an earlier decision, of this feature or another, add that ADR to
    `content/adr-status.mjs`. This needs no new approval: the owner approved the deciding ADR and
-   the release shipped it. A change with no approved ADR behind it (a refactor that quietly drops
-   a decision) is recorded too, with the commit as `by`, and named in the release report.
-6. **Product.** When the release adds a page or an entry point, a concept or a promise, reaches a
+   the tasks that built it. A change with no approved ADR behind it (a refactor that quietly
+   drops a decision) is recorded too, with the commit as `by`, and named in the report to the owner.
+5. **Product.** When the plan adds a page or an entry point, a concept or a promise, reaches a
    goal of the brief or answers one of its open questions, update `content/product.mjs`.
-7. **Tech stack.** The page follows `docs/overview/tech-stack.md` and the manifests by itself. For
+6. **Tech stack.** The page follows `docs/overview/tech-stack.md` and the manifests by itself. For
    a new piece, add a row to `notes` in `content/stack.mjs` saying why it is there and which ADR
    chose it.
-8. **Build and check:** `node docs/handbook/check.mjs` must print `all checks passed`. Open the
-   pages you changed and look at every diagram.
-9. **Commit**, and tell the owner the commit with the tag.
+7. **Build and check:** `node docs/handbook/check.mjs` must print `all checks passed`, with no
+   warning for this plan. Open the pages you changed and look at every diagram.
+8. **Commit** `docs(handbook): describe <feature> v<x.y>` with `content/` and the generated HTML,
+   and tell the owner.
 
-### A one-off fix (a PATCH release)
+### A release is tagged
 
-No new tab: the tabs describe the plans as released. Add the release row (step 3, `plan` left
-out) and one `history` entry on each feature page the fix touched, saying what was wrong and what
-is right now. Then steps 4 (the "if not" branch), 5 (a fix can amend or retire an ADR too), 8 and 9.
+After the tag exists, add `{ tag, date, title, plan: '<feature>/v<x.y>' }` to the end of
+`content/releases.mjs` and the `tag` to each version the release contains (and to the architecture
+version it starts). Run `check.mjs`, then commit `docs(handbook): record release vX.Y.Z`. A project
+that never tags leaves `content/releases.mjs` empty: the first page then lists the finished
+feature versions only.
 
-### Filling in earlier releases
+### A one-off fix
 
-`check.mjs` warns about every plan that is `done` with no page. Writing those is a task of its
-own, on the owner's say-so, oldest release first: each page describes what changed from the one
-before.
+No new tab: the tabs describe the plans as finished. When the owner has approved the fix, add one
+`history` entry `{ date, summary }` on each feature page it touched, saying what was wrong and what
+is right now (and `tag` once it is released). Then steps 3 (the "if not" branch), 4 (a fix can
+amend or retire an ADR too), 7 and 8.
+
+### Filling in earlier plans
+
+`check.mjs` warns about every plan that is `done` with no version on its page. Writing those is a
+task of its own, on the owner's say-so, oldest first: each page describes what changed from the
+one before. Turn on `--strict` in CI when none is left.
