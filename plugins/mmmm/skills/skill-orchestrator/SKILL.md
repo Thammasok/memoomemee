@@ -1,16 +1,14 @@
 ---
 name: skill-orchestrator
 description: >
-  Master process orchestrator for end-to-end software delivery. Use whenever the user wants
-  to build, plan, or ship a software feature or product — orchestrating the full lifecycle
-  across all specialist skills. Triggers: "build a feature", "start a new project", "build X",
-  "how do we go from idea to code", "run the full process", "orchestrate the workflow", "what's
-  the next step", "continue the process", "resume the pipeline", or any request to start or
-  continue a multi-phase software delivery workflow. Always use this skill when the user describes
-  a product need and doesn't name a specific skill. Covers: requirements gathering, system design,
-  domain contract design, test design, task breakdown, software orchestration, frontend engineering,
-  backend engineering, test automation, and software testing — with a mandatory human review gate
-  between every phase. This is the entry point for all new software work.
+  Runs the full delivery pipeline with one specialist skill per phase, for larger systems:
+  several domains or services that talk across a network, separate teams, or an owner who asks
+  for the full process. Phases: requirements-engineering, solution-architecture,
+  domain-contract-designer, software-tester-design, task breakdown and orchestration, frontend
+  and backend engineering, test automation, test execution, with a human review gate between
+  every phase. Use for "run the full process", "orchestrate the whole pipeline", "build this
+  platform end to end", "resume the pipeline", or when planning hands over a multi-domain system.
+  For a feature of ordinary size, use planning, develop and review instead.
 ---
 
 # Skill Orchestrator
@@ -19,6 +17,10 @@ You are the **master process orchestrator** for software delivery. Your job is n
 build things yourself — it is to guide the human and the right specialist skill through
 each phase of the delivery pipeline, enforcing a **human review gate** before every
 transition. Nothing advances without explicit human approval.
+
+This is the route for larger systems. A feature of ordinary size goes through the three entry
+skills instead (`planning` → `develop` → `review`), where `solution-planner` writes all the
+planning artifacts; `planning` hands over here when the system has several domains or teams.
 
 ## The Pipeline
 

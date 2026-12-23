@@ -29,6 +29,33 @@ Phase 4: Development Plan        →  docs/features/[feature-name]/v[version]/de
 All the plan's files and the `docs/todo.md` row go in one commit after the Phase 4 gate. To resume, read
 the artifacts from the working tree: they may be uncommitted.
 
+If the project has a discovery brief for this idea (`docs/discovery/<idea>.md`, written by the
+optional `discovery` skill), read it first: it holds the problem, the people, the business
+conditions, the scope and the open questions the owner has already talked through. Start Phase 1
+from it and link it from `requirements.md`.
+
+The brief is input, not a specification. It records a conversation, and this skill is the first
+to read it as an engineer. Before writing requirements from it:
+
+1. **Check it.** Against the code and the documents the project already has (`docs/overview/`,
+   existing features, `tech-stack.md`, the performance baseline): does something it assumes
+   already exist, conflict with a past decision, or cost far more than the brief supposes? Against
+   itself: does the scope fit the deadline and budget it states, does every outcome have a
+   measure, do two wishes contradict?
+2. **Question.** Ask about what is missing, vague or contradictory, and about every assumption
+   the plan would depend on. Ask only what the brief does not already answer well: repeating a
+   question the owner has answered wastes the work they did in discovery.
+3. **Advise.** Say what you would change and why: a smaller first version, a different split into
+   features, a requirement the brief missed, a risk it underrates, an option it did not consider.
+   The owner decides; record their answer.
+
+Put the result of this at the top of the Phase 1 discussion, before any requirement is written:
+what was taken from the brief as it is, what was questioned, and what was changed with the
+owner's agreement. Where planning now differs from the brief, `requirements.md` is the source of
+truth and says so in one line; the brief is not edited to match. If the check shows that the idea
+itself is not ready (a blocking question, a contradiction the owner cannot resolve yet), say so
+and offer to return to `discovery` instead of planning around the gap.
+
 Before starting, ask the user:
 1. Greenfield or existing system?
 2. Which phase to start from? (if resuming, ask for the artifact directory path)
