@@ -43,7 +43,7 @@
     { "id": "none-translate", "prompt": "Translate this sentence to Thai: The meeting moved to Friday.", "expect": [], "reject": ["requirements-engineering"] },
     { "id": "none-regex", "prompt": "Give me a regular expression that matches a Thai mobile phone number.", "expect": [], "reject": ["ai-engineer"] },
     { "id": "none-python-script", "prompt": "Write a ten-line Python script that counts the words in a text file.", "expect": [], "reject": ["solution-planner", "planning"] },
-    { "id": "entry-planning", "prompt": "Let's start planning the saved-searches feature.", "expect": ["planning", "solution-planner"], "reject": ["develop"] },
+    { "id": "entry-planning", "prompt": "Let's start planning the saved-searches feature.", "expect": ["planning", "solution-planner"], "reject": ["develop", "discovery"] },
     { "id": "entry-planning-continue-th", "prompt": "วางแผน feature แจ้งเตือนทางอีเมลต่อให้หน่อย เหลืออะไรต้องทำอีกบ้าง", "expect": ["planning", "solution-planner"], "reject": ["skill-orchestrator"] },
     { "id": "entry-develop", "prompt": "The dev plan for saved searches is approved. Start development.", "expect": ["develop", "orchestrator"], "reject": ["planning"] },
     { "id": "entry-review", "prompt": "Every task of the checkout plan is in review. Run the feature gate so I can review the feature.", "expect": ["review", "orchestrator"], "reject": ["software-tester-execution"] },
@@ -51,6 +51,9 @@
     { "id": "entry-improve", "prompt": "What is still pending from the retrospectives? I want to decide on them now.", "expect": ["improve", "process-improver"], "reject": ["review"] },
     { "id": "none-code-review", "prompt": "Review this diff for bugs before I open the pull request:\n- const total = items.reduce((a, b) => a + b.price, 0)\n+ const total = items.reduce((a, b) => a + b.price * b.qty)", "expect": [], "reject": ["review"] },
     { "id": "backend-improve-query", "prompt": "Improve this Prisma query in our NestJS orders service: it loads every order item for each order in a loop.", "expect": ["software-engineer-backend"], "reject": ["improve"] },
-    { "id": "pipeline-full-process", "prompt": "We are building a logistics platform with separate orders, routing and billing services owned by three teams. Run the full delivery process from requirements to test sign-off, one specialist per phase.", "expect": ["skill-orchestrator", "planning"], "reject": ["solution-planner"] }
+    { "id": "pipeline-full-process", "prompt": "We are building a logistics platform with separate orders, routing and billing services owned by three teams. Run the full delivery process from requirements to test sign-off, one specialist per phase.", "expect": ["skill-orchestrator", "planning"], "reject": ["solution-planner"] },
+    { "id": "entry-discovery", "prompt": "I have a rough idea: let our customers split a bill inside the app. I'm not sure it's worth building or what the first version should be. Help me think it through.", "expect": ["discovery"], "reject": ["planning"] },
+    { "id": "entry-discovery-th", "prompt": "มีไอเดียอยากทำระบบจองคิวร้านตัดผม แต่ยังไม่ชัดว่าต้องมีอะไรบ้าง งบกับเวลาก็จำกัด ช่วยคุยไล่ความต้องการกับเงื่อนไขทางธุรกิจก่อนได้ไหม", "expect": ["discovery"], "reject": ["solution-planner"] },
+    { "id": "entry-discovery-conditions", "prompt": "Before we commit to anything: let's discuss the goals, who this is for, and the budget and deadline constraints for a supplier portal.", "expect": ["discovery"], "reject": ["requirements-engineering"] }
   ]
 }

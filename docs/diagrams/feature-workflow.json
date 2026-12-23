@@ -11,6 +11,10 @@
   },
   "lanes": [
     {
+      "id": "discovery",
+      "label": "Discovery state (optional): discovery, a discussion with the owner"
+    },
+    {
       "id": "planning",
       "label": "Planning state: solution-planner, the owner approves each artifact"
     },
@@ -24,6 +28,15 @@
     }
   ],
   "nodes": [
+    {
+      "id": "brief",
+      "lane": "discovery",
+      "col": 0,
+      "type": "messagebus",
+      "label": "Discovery brief",
+      "sublabel": "idea, conditions, scope",
+      "width": 132
+    },
     {
       "id": "requirements",
       "lane": "planning",
@@ -117,6 +130,13 @@
   ],
   "edges": [
     {
+      "from": "brief",
+      "to": "requirements",
+      "label": "when ready",
+      "role": "branch",
+      "variant": "dashed"
+    },
+    {
       "from": "requirements",
       "to": "design"
     },
@@ -179,21 +199,21 @@
   ],
   "cards": [
     {
-      "dot": "cyan",
-      "title": "Planning",
+      "dot": "orange",
+      "title": "Discovery and planning",
       "items": [
+        "discovery is optional and ends in a brief",
         "solution-planner writes one artifact per phase",
-        "The owner approves each artifact before the next phase",
-        "Deeper work goes to requirements-engineering, solution-architecture, software-tester-design"
+        "The owner approves each artifact"
       ]
     },
     {
       "dot": "emerald",
       "title": "Development",
       "items": [
-        "orchestrator assigns each task to software-engineer-backend, web-developer, ai-engineer or devops-engineer",
-        "A task that passes its task gate moves to review, and work continues",
-        "software-tester-automation owns the last task and the feature gate"
+        "orchestrator assigns each task to an engineering skill",
+        "A green task moves to review; work continues",
+        "The last task runs the full suite"
       ]
     },
     {
@@ -202,7 +222,7 @@
       "items": [
         "One human review per feature, not per task",
         "Only the owner marks a task done",
-        "A rejected task returns to development with the owner's notes"
+        "A rejected task returns to development"
       ]
     }
   ]

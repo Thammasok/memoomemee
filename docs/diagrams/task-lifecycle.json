@@ -1,0 +1,163 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Task lifecycle",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "flow",
+      "label": "Status of one task in dev-plan.md"
+    },
+    {
+      "id": "stop",
+      "label": "Where development stops for you"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "backlog",
+      "lane": "flow",
+      "col": 0,
+      "type": "external",
+      "label": "backlog",
+      "sublabel": "waits for depends_on",
+      "width": 136
+    },
+    {
+      "id": "doing",
+      "lane": "flow",
+      "col": 1,
+      "type": "frontend",
+      "label": "doing",
+      "sublabel": "built test-first",
+      "width": 136
+    },
+    {
+      "id": "test",
+      "lane": "flow",
+      "col": 2,
+      "type": "database",
+      "label": "test",
+      "sublabel": "task gate runs",
+      "width": 136
+    },
+    {
+      "id": "review",
+      "lane": "flow",
+      "col": 3,
+      "type": "security",
+      "label": "review",
+      "sublabel": "waits for the feature",
+      "width": 136
+    },
+    {
+      "id": "done",
+      "lane": "flow",
+      "col": 4,
+      "type": "backend",
+      "label": "done",
+      "sublabel": "owner only",
+      "width": 136
+    },
+    {
+      "id": "blocked",
+      "lane": "stop",
+      "col": 2,
+      "type": "messagebus",
+      "label": "blocked",
+      "sublabel": "with a reason",
+      "width": 136
+    }
+  ],
+  "edges": [
+    {
+      "from": "backlog",
+      "to": "doing",
+      "label": "assign",
+      "fromSide": "right",
+      "toSide": "left",
+      "route": "straight"
+    },
+    {
+      "from": "doing",
+      "to": "test",
+      "label": "built",
+      "fromSide": "right",
+      "toSide": "left",
+      "route": "straight"
+    },
+    {
+      "from": "test",
+      "to": "review",
+      "label": "gate green",
+      "fromSide": "right",
+      "toSide": "left",
+      "route": "straight"
+    },
+    {
+      "from": "review",
+      "to": "done",
+      "label": "approve",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left",
+      "route": "straight"
+    },
+    {
+      "from": "review",
+      "to": "doing",
+      "label": "reject",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "doing",
+      "to": "blocked",
+      "label": "stuck",
+      "fromSide": "bottom",
+      "toSide": "left"
+    },
+    {
+      "from": "blocked",
+      "to": "doing",
+      "label": "unblock",
+      "role": "return",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "The agent moves",
+      "items": [
+        "backlog to doing, when dependencies are finished",
+        "doing to test, then to review on a green gate",
+        "doing to blocked, with the reason"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Only you move",
+      "items": [
+        "review to done (approve)",
+        "review back to doing (reject, with notes)",
+        "blocked back to doing (unblock)"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "No stop per task",
+      "items": [
+        "A task in review counts as finished",
+        "The next task starts at once",
+        "You review the whole feature once"
+      ]
+    }
+  ]
+}

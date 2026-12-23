@@ -1,0 +1,152 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Usage flow",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "steps",
+      "label": "Steps you call, with what you decide at the end of each"
+    },
+    {
+      "id": "loop",
+      "label": "After the feature"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "discovery",
+      "lane": "steps",
+      "col": 0,
+      "type": "messagebus",
+      "label": "discovery",
+      "sublabel": "optional",
+      "width": 136
+    },
+    {
+      "id": "planning",
+      "lane": "steps",
+      "col": 1,
+      "type": "external",
+      "label": "planning",
+      "sublabel": "plan the feature",
+      "width": 136
+    },
+    {
+      "id": "develop",
+      "lane": "steps",
+      "col": 2,
+      "type": "frontend",
+      "label": "develop",
+      "sublabel": "build test-first",
+      "width": 136
+    },
+    {
+      "id": "review",
+      "lane": "steps",
+      "col": 3,
+      "type": "security",
+      "label": "review",
+      "sublabel": "gate, then you review",
+      "width": 136
+    },
+    {
+      "id": "release",
+      "lane": "steps",
+      "col": 4,
+      "type": "backend",
+      "label": "Release",
+      "sublabel": "version tag",
+      "width": 136
+    },
+    {
+      "id": "improve",
+      "lane": "loop",
+      "col": 4,
+      "type": "database",
+      "label": "improve",
+      "sublabel": "retrospective",
+      "width": 136
+    }
+  ],
+  "edges": [
+    {
+      "from": "discovery",
+      "to": "planning",
+      "label": "go"
+    },
+    {
+      "from": "planning",
+      "to": "develop",
+      "label": "approved"
+    },
+    {
+      "from": "develop",
+      "to": "review",
+      "label": "tasks done"
+    },
+    {
+      "from": "review",
+      "to": "release",
+      "label": "approve",
+      "variant": "emphasis",
+      "fromSide": "right",
+      "toSide": "left",
+      "route": "straight"
+    },
+    {
+      "from": "review",
+      "to": "develop",
+      "label": "reject",
+      "role": "error",
+      "variant": "security"
+    },
+    {
+      "from": "review",
+      "to": "improve",
+      "label": "retrospective"
+    },
+    {
+      "from": "improve",
+      "to": "planning",
+      "label": "better rules",
+      "role": "return",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "orange",
+      "title": "Call a step",
+      "items": [
+        "Claude Code plugin: /mmmm:planning",
+        "Other agents: say it in words",
+        "Each step reads its state from docs/"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "You decide",
+      "items": [
+        "Nothing is approved on your behalf",
+        "A reject returns the task to develop",
+        "Stop and resume at any step"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Improve",
+      "items": [
+        "Every feature ends with a retrospective",
+        "Accepted actions change skills and rules",
+        "The next feature starts from them"
+      ]
+    }
+  ]
+}

@@ -12,7 +12,8 @@ description: >
 
 # Planning
 
-The entry point for the first of three states: **planning** → `develop` → `review`. This skill
+The entry point for the first of three states: **planning** → `develop` → `review`. The optional
+`discovery` state may come before it. This skill
 decides where to start and which skill does the work. It adds no steps of its own: once it has
 handed over, the other skill's instructions are the only ones that apply. Every skill it names can
 still be called directly.
@@ -23,6 +24,14 @@ still be called directly.
   `v<version>/` folder.
 - If no feature is named and several are open, show them in one short list and ask which. If none
   exists, this is a new feature: ask for it in one sentence.
+- Look in `docs/discovery/` for a brief on the same idea. A brief is optional and planning never
+  waits for one. When one exists with `status: ready`, it is the input to phase 1: pass its path
+  to the skill that takes over. That skill starts from the brief but does not take it as settled:
+  it checks it, questions what is unclear or does not hold, and advises (see its own
+  instructions). It only skips re-asking what the brief already answers well. When it is still `exploring`, or has an open question
+  marked as blocking planning, tell the owner and let them choose: finish it in `discovery`, or
+  plan now and carry the question as an open question. A `parked` or `dropped` brief is a reason
+  to ask before planning that idea at all.
 
 ## 2. Read its state
 
@@ -50,6 +59,7 @@ approved plan is a new version folder, not an edit.
 | A feature of ordinary size (the default) | `solution-planner`, at the phase found in step 2 |
 | Two or more domains or services that talk across a network, separate teams, or the owner asks for the full process | `skill-orchestrator`, which runs one specialist skill per phase |
 | Only one thing is wanted: requirements in depth, an architecture decision, or test cases | `requirements-engineering`, `solution-architecture` or `software-tester-design` |
+| The owner is not sure what to build, or wants to talk the idea through first | `discovery`. Offer it once; if they prefer to plan now, plan. |
 
 ## 4. Hand over
 
