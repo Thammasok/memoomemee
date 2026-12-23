@@ -2,8 +2,7 @@
 
 This is the default the delivery skills follow when the project has no handbook rule of its own.
 A project rule (in its git rule, its instructions file, or the handbook's own `README.md`) wins
-over this file: where the handbook lives, its format, its languages and whether a generator builds
-it differ between projects.
+over this file.
 
 ## What it is, and what it is not
 
@@ -13,115 +12,72 @@ planned and built. The handbook says what each released version of the system an
 product owner, an agent in a later session) reads the handbook first and opens a plan only for the
 reasoning behind a decision.
 
-Nothing is copied from the plans: the handbook states the result in a few lines and links to the
-plan for the detail.
+It is a set of HTML pages, built by a small generator that lives in the project at
+`docs/handbook/`. Only what cannot be read from the project is written by hand; the rest is read
+when the handbook is built, so it follows the project it is in:
+
+| Page | Written by hand (`docs/handbook/content/`) | Read from the project |
+|---|---|---|
+| Releases | one row per tag | the git tags |
+| Product | the product overview | the project's brief (`docs/discovery/`), its requirements, the released features |
+| Architecture | one entry per architecture version | |
+| Features | one file per feature, one entry per released plan version | the plan's documents and its ADRs |
+| Tech stack | why each piece is there | `docs/overview/tech-stack.md`, the `package.json` files at HEAD and at every tag |
+| ADRs | only the ADRs that no longer hold | the decision tables of every `design.md` |
+| Development | nothing | `docs/features/`, `docs/todo.md` |
 
 ## When it is written
 
 After the release tag exists (the git rule, "Version tags"), never at the feature gate: only then
 is every task approved, and the page can name the real release. It is one commit,
-`docs(handbook): describe <feature> as release vX.Y.Z`, made after the release commit and pushed
-with the tag when the project's rule says the agent pushes.
+`docs(handbook): describe <feature> as release vX.Y.Z`, made after the release commit.
 
-**A project with no handbook:** at the first release, ask the owner once whether to keep one.
-Record the answer in the project's git rule (`Handbook: docs/handbook/` or `Handbook: none`) so the
-question is not asked again. With `none`, skip this file. When the owner says yes and earlier
-releases exist, write the current release only and list the earlier tags in the release index
-without a page; filling them in is a task of its own, on the owner's say-so.
+## A project with no handbook
 
-## Layout
+At the first release, ask the owner once whether to keep one, and in which languages. Record the
+answer in the project's git rule (`Handbook: docs/handbook/` or `Handbook: none`) so the question
+is not asked again. With `none`, skip the handbook step.
 
-Plain Markdown under `docs/handbook/`, so it reads in any agent and on the git host. A project
-that generates HTML from it keeps its sources and its build command in the handbook's `README.md`.
+When the owner says yes, copy the generator from this skill into the project. It then belongs to
+the project, which may change it:
 
-| File | What it holds |
-|---|---|
-| `README.md` | What the handbook is, how to update it, and the release index: one row per tag, oldest first |
-| `features/<feature>.md` | One feature: a section per released plan version, oldest first, then a history of one-off fixes |
-| `architecture.md` | The whole system: a section per architecture version, and under each the releases that did not change the structure |
-| `decisions.md` | Only the ADRs that no longer simply hold, with what changed them. An ADR not listed is in force |
-
-Release index row: `| Tag | Date | Title | Plan | Page |`. A release with no plan (a one-off fix)
-leaves Plan empty.
-
-## A feature page
-
-The first version section describes the whole feature. Each later section describes what that
-version changed and writes "No change." under a heading where nothing changed.
-
-```markdown
-# <Feature name>
-
-<One or two sentences: what the feature does for its user.>
-
-## v<plan-version> — released as vX.Y.Z, <date>
-
-Plan: `docs/features/<feature>/v<plan-version>/`
-
-<One-sentence summary of this version.>
-
-### What changed
-
-| Kind | What | Why |
+| Copy from this skill | To the project | What it is |
 |---|---|---|
-| added / changed / removed | <a table, a rule, an endpoint, a screen> | <the requirement or ADR id> |
+| `assets/handbook/README.md` | `docs/handbook/README.md` | How the handbook is written and kept current |
+| `assets/handbook/build.mjs` | `docs/handbook/build.mjs` | Builds every page |
+| `assets/handbook/check.mjs` | `docs/handbook/check.mjs` | Builds, then checks links and what is released but not described |
+| `assets/handbook/serve.mjs` | `docs/handbook/serve.mjs` | Serves `docs/` on loopback for the document previews |
+| `assets/handbook/lib/repo.mjs` | `docs/handbook/lib/repo.mjs` | Reads the plans, `docs/todo.md`, the ADRs, the tech stack, the tags and the dependencies |
+| `assets/handbook/content/site.mjs` | `docs/handbook/content/site.mjs` | The project's name and languages |
+| `assets/handbook/content/releases.mjs` | `docs/handbook/content/releases.mjs` | Every release tag |
+| `assets/handbook/content/product.mjs` | `docs/handbook/content/product.mjs` | The product overview |
+| `assets/handbook/content/architecture.mjs` | `docs/handbook/content/architecture.mjs` | The architecture versions |
+| `assets/handbook/content/stack.mjs` | `docs/handbook/content/stack.mjs` | Why each piece of the stack is there |
+| `assets/handbook/content/adr-status.mjs` | `docs/handbook/content/adr-status.mjs` | The ADRs that no longer simply hold |
 
-### Overview
-### Rules
-### Data
-### API
-### Screens
-### Decisions
-### Limits
-### Tests
+Then, for this project:
 
-## History
+1. Set the name and the languages in `content/site.mjs`.
+2. Write `content/product.mjs` from the project's own brief and requirements. Leave out a section
+   the sources say nothing about; never invent a goal or a promise.
+3. Write the first architecture version in `content/architecture.mjs` from the code as released.
+4. Add a row to `content/releases.mjs` for every existing tag, and the feature page of the release
+   in hand. Earlier releases get a page only when the owner asks: `check.mjs` lists them as
+   warnings until then.
+5. Run `node docs/handbook/check.mjs` until it prints `all checks passed`.
 
-| Tag | Date | What was wrong, and what is right now |
-|---|---|---|
-```
+It needs Node.js 20 or later and nothing else. A project that cannot run Node keeps a Markdown
+handbook with the same pages instead, and says so in its git rule.
 
-- **Rules** are the business rules as they behave: what is allowed, refused, counted or flagged,
-  with the error code where the outcome is an API answer.
-- **Decisions** lists the ADR ids of the plan, one line each. **Limits** lists what the version
-  does not do. **Tests** names the levels that cover it and anything left uncovered.
-- A diagram earns its place when the feature has tables (entity-relationship), a transaction or a
-  call out (sequence), a rule with several outcomes (flowchart) or states (state machine). Mark
-  what the version added, changed or removed. A UI-only feature may have none.
-- Code identifiers, endpoints, error codes and file names stay as they are in the code, in every
-  language the handbook is written in.
+## Updating it
 
-## Updating it for a feature release
+Follow "Keeping it current" in the project's `docs/handbook/README.md`: the steps for a feature
+release and for a one-off fix. In short:
 
-1. **Read what changed.** The plan's documents, then the code: `git diff <previous tag>..<tag>
-   --stat` and the files that matter at the tag (migrations, routes, services, the domain). Read
-   the diff between the two tags, not the plan alone: a tag can carry code from another plan, and
-   the code can differ from the design. Where they disagree the code wins, and a note under the
-   version heading says so.
-2. **Feature page.** Add the version section to `features/<feature>.md`, or create the file for a
-   new feature.
-3. **Release index.** Add the row at the end of the table in `README.md`.
-4. **Architecture.** Did a whole component, an outside system, a background job or the hosting
-   change? If not, add one line for the release under the current architecture version (a release
-   that changes no structure says so). If so, add a new architecture version: what was added,
-   changed and removed, and the diagram of the system as it now is.
-5. **Decisions.** Read the plan's ADRs and the diff against the earlier ones. When the release
-   replaces, changes or removes an earlier decision, of this feature or another, add that ADR to
-   `decisions.md` as `amended` (still in force, partly changed), `superseded` (replaced; name the
-   ADR or plan that replaced it) or `retired` (the thing it decided no longer exists), with one
-   sentence on what changed and since which tag. This needs no new approval: the owner approved the
-   deciding ADR and the release shipped it. A change with no approved ADR behind it (a refactor
-   that quietly drops a decision) is recorded too, with the commit as its source, and named in the
-   release report so the owner sees it.
-6. **Check.** Every link opens; every tag in the index exists (`git tag -l`); every version section
-   names its tag and its plan folder; counts (tables, endpoints, modules) come from the code at the
-   tag, never from memory. A project with a build or check command for its handbook runs it, and it
-   must pass.
-7. **Commit**, and tell the owner the commit with the tag.
-
-## Updating it for a one-off fix (a PATCH release)
-
-No new version section: the sections describe the plans as released. Add the release index row
-with Plan empty, and one History row on each feature page the fix touched, saying what was wrong
-and what is right now. Then steps 4 (the "if not" branch), 5 (a fix can amend or retire an ADR
-too), 6 and 7.
+- **A feature release:** read the diff between the two tags; add the version to the feature page;
+  add the release row; record whether the architecture changed; mark the earlier ADRs the release
+  replaced; update the product page when a goal, a page or a promise moved; run `check.mjs`; commit.
+- **A one-off fix:** no new version tab. Add the release row and one history line on each feature
+  page the fix touched.
+- **The code wins.** Where the plan and the code at the tag disagree, describe the code and say so
+  in the version's note.

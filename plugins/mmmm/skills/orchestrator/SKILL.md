@@ -194,14 +194,15 @@ When the owner's answer moves the **last** task of the plan to `done`:
 3. Write the handbook for the release, after the tag so it names the real release: what the
    feature now is and what changed from the version before, the release index, the architecture
    and the earlier ADRs this release replaced (the project's handbook rule; default
-   `refs/handbook.md`, which also says what to do when the project has no handbook yet). One
+   `refs/handbook.md`: HTML pages built by a generator in `docs/handbook/`, which that file
+   also says how to set up when the project has no handbook yet). Its check must pass. One
    commit, `docs(handbook): describe <feature> as release vX.Y.Z`. Update anything else the
    project keeps per release (a changelog, release notes) the same way.
 4. Tell the owner the tag and the commits. Deploying is the owner's unless the project's rule
    says otherwise: never start a deploy yourself.
 
 A one-off bug fix outside a plan gets a PATCH tag the same way once its full-suite gate is green,
-and a history line in the handbook instead of a new version section (`refs/handbook.md`).
+and a history line in the handbook instead of a new version tab (`refs/handbook.md`).
 
 ### Step 8 — Repeat
 Return to Step 1 after each status change.
@@ -313,4 +314,4 @@ When complete, report back:
 | `refs/agent-protocols.md` | Detailed brief formats per kind of task and expected response formats |
 | `refs/test-gate.md`, `refs/git-workflow.md`, `refs/tech-stack.md` | The defaults, when the project has no rule of its own |
 | `refs/retrospective.md` | The retrospective template and the open list, at the feature gate |
-| `refs/handbook.md` | The handbook: layout, the feature page, and how to update it after a release tag |
+| `refs/handbook.md` | The handbook: its pages, setting up the generator (`assets/handbook/`) in a project, and updating it after a release tag |
