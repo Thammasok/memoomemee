@@ -183,8 +183,8 @@ edited in place and never regenerated, because a project may keep other sections
 ```
 
 Status: `todo` (plan approved, no task started) · `doing` (a task has left `backlog`) · `review`
-(every task in `review`, gate report posted) · `done` (released; "Gate reached" says
-`Released as vX.Y.Z`). `orchestrator` updates the row when the feature changes state.
+(every task in `review`, gate report posted) · `done` (the owner approved every task, and the handbook describes the
+version; after a release, "Gate reached" says `Released as vX.Y.Z`). `orchestrator` updates the row when the feature changes state.
 
 A project without `docs/todo.md` is not broken: list `docs/features/*/v*/dev-plan.md` instead and
 read each plan's front matter.

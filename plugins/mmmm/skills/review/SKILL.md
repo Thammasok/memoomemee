@@ -49,6 +49,6 @@ Pass the answer to `orchestrator` exactly as given:
 
 | Answer | Effect |
 |---|---|
-| `approve` (every task) or `approve T-XXX` | The task moves from `review` to `done`. When it was the last task of the plan, `orchestrator` releases as the project's git rule says. |
+| `approve` (every task) or `approve T-XXX` | The task moves from `review` to `done`. When it was the last task of the plan, `orchestrator` sets the feature to `done`, writes its handbook page, then releases when the project's git rule has releases. |
 | `reject T-XXX: <notes>` | The task returns to `doing` with the notes. Say that the feature is back in development (`develop`) and will need the feature gate again. |
 | `accept <FEAT>-Rn` / `reject <FEAT>-Rn: <reason>` | A decision on a retrospective action: this belongs to `improve`. |

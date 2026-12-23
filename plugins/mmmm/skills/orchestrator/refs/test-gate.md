@@ -60,8 +60,10 @@ first failure.
    feature's `retrospective.md` (template: `retrospective.md` beside this file), post the gate
    report below and stop until the owner answers. A one-off task outside a dev plan is reviewed on
    its own, the same way.
-6. **Release.** When the owner has approved every task, follow the project's git rule (default:
-   `git-workflow.md` beside this file) for the release commit and tag.
+6. **Done, handbook, release.** When the owner has approved every task, set the feature to `done`
+   in `docs/todo.md` and write its handbook page at once (default: `handbook.md` beside this
+   file): the feature is not finished without it. Then, when the project makes releases, follow
+   its git rule (default: `git-workflow.md` beside this file) for the release commit and tag.
 
 **Blockers stop the flow at once**, whatever step you are on: a failure that needs a product
 decision or whose cause you cannot find, a conflict with the requirements, missing information or

@@ -313,6 +313,7 @@ first, and a project rule always wins over a skill:
 | Tech stack: the technology for each concern, and the commands (lint, type-check, test, build, E2E) | `docs/overview/tech-stack.md` | the skill writes it from the code with [`skills/orchestrator/refs/tech-stack.md`](plugins/mmmm/skills/orchestrator/refs/tech-stack.md) and asks the owner to confirm |
 | Test gate | `.claude/rules/test-gate.md` | [`skills/orchestrator/refs/test-gate.md`](plugins/mmmm/skills/orchestrator/refs/test-gate.md) |
 | Git workflow | `.claude/rules/git.md` | [`skills/orchestrator/refs/git-workflow.md`](plugins/mmmm/skills/orchestrator/refs/git-workflow.md) |
+| Handbook (HTML): what each finished version of the system and of each feature is, written when a feature becomes `done` in `docs/todo.md` | `docs/handbook/README.md`, or the git rule | [`skills/orchestrator/refs/handbook.md`](plugins/mmmm/skills/orchestrator/refs/handbook.md) |
 | Retrospective template, and the open list `docs/overview/retrospectives.md` | — | [`skills/orchestrator/refs/retrospective.md`](plugins/mmmm/skills/orchestrator/refs/retrospective.md) |
 | The dev plan, the index `docs/todo.md`, and the `status:` values | — | [`skills/orchestrator/refs/dev-plan-format.md`](plugins/mmmm/skills/orchestrator/refs/dev-plan-format.md) |
 

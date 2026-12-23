@@ -15,6 +15,7 @@ This skill leans on rules each project defines for itself. Read them once at sta
 |---|---|---|
 | Test gate: what runs after each task and before review | `.claude/rules/test-gate.md` or the project instructions file (`CLAUDE.md` / `AGENTS.md`) | `refs/test-gate.md` |
 | Git: branch, commits, tags, who pushes and deploys | `.claude/rules/git.md` or the project instructions file | `refs/git-workflow.md` |
+| Handbook: what each finished version of the system and of each feature is, written when a feature becomes `done` | `docs/handbook/README.md`, or the git rule | `refs/handbook.md` |
 | Tech stack: the technology for each concern, and the commands for lint, type-check, tests, build, end-to-end | `docs/overview/tech-stack.md` | create it from `refs/tech-stack.md`: fill it from the code and ask the owner to confirm once |
 
 A project rule wins over this skill and over the defaults. "The test-gate rule" and "the git rule"
@@ -181,21 +182,30 @@ commits per action and marks the row `done`. After every third feature gate sinc
 `docs/overview/process-reviews/`, tell the owner a process review is due (`process-improver`,
 Review mode).
 
-### Step 7 — Release (when the owner approved every task)
+### Step 7 — Done, handbook, release (when the owner approved every task)
 When the owner's answer moves the **last** task of the plan to `done`:
 
-1. Set the plan's row in `docs/todo.md` to `done`.
-2. Release as the project's git rule says ("Version tags"; default `refs/git-workflow.md`): verify
-   lint, type-check and the tests on a clean tree; commit `chore(release): vX.Y.Z` (next MINOR; a
-   MAJOR or `v1.0.0` is the owner's call) with the package versions, the plan's front matter
-   `status: done` and the row's "Gate reached" set to `Released as vX.Y.Z`; create the annotated
-   tag. Whether to tag and push without asking is the project's rule; with no rule, ask first.
-3. Update what the project keeps per release (a changelog, a handbook, release notes), in its
-   own commit.
-4. Tell the owner the tag and the commits. Deploying is the owner's unless the project's rule
-   says otherwise: never start a deploy yourself.
+1. Set the plan's row in `docs/todo.md` to `done`, and the plan's front matter to `status: done`.
+2. **Write the handbook now**, in the same step, whether or not the project makes releases: a
+   feature is not finished until its handbook page exists. Describe what the feature now is and
+   what changed from the version before, whether the architecture changed, and the earlier ADRs
+   this plan replaced (the project's handbook rule; default `refs/handbook.md`: HTML pages built
+   by a generator in `docs/handbook/`, which that file also says how to set up when the project
+   has no handbook yet). `node docs/handbook/check.mjs` must pass with no warning for this plan.
+   One commit, `docs(handbook): describe <feature> v<plan-version>`.
+3. Release, when the project's git rule has releases ("Version tags"; default
+   `refs/git-workflow.md`): verify lint, type-check and the tests on a clean tree; commit
+   `chore(release): vX.Y.Z` (next MINOR; a MAJOR or `v1.0.0` is the owner's call) with the
+   package versions and the row's "Gate reached" set to `Released as vX.Y.Z`; create the
+   annotated tag; then add the tag to the handbook (the release row and the `tag` of the
+   version), in `docs(handbook): record release vX.Y.Z`. Whether to tag and push without asking
+   is the project's rule; with no rule, ask first. A project that does not release stops at
+   step 2, and its handbook shows the version as not released.
+4. Tell the owner the commits, and the tag when there is one. Deploying is the owner's unless
+   the project's rule says otherwise: never start a deploy yourself.
 
-A one-off bug fix outside a plan gets a PATCH tag the same way once its full-suite gate is green.
+A one-off bug fix outside a plan gets a history line on each handbook page it touched as soon as
+the owner has approved it (`refs/handbook.md`), and a PATCH tag when the project releases.
 
 ### Step 8 — Repeat
 Return to Step 1 after each status change.
@@ -307,3 +317,4 @@ When complete, report back:
 | `refs/agent-protocols.md` | Detailed brief formats per kind of task and expected response formats |
 | `refs/test-gate.md`, `refs/git-workflow.md`, `refs/tech-stack.md` | The defaults, when the project has no rule of its own |
 | `refs/retrospective.md` | The retrospective template and the open list, at the feature gate |
+| `refs/handbook.md` | The handbook: its pages, setting up the generator (`assets/handbook/`) in a project, and updating it when a feature becomes `done` |
