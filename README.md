@@ -37,9 +37,24 @@ Skills load on their own when a request matches their description.
 
 ## Skills
 
+Start from the state the feature is in. The four entry points find where the work stands and hand
+over to the specialist that continues it; every specialist can also be called directly.
+
+| Entry point | State | Hands over to |
+|---|---|---|
+| `planning` | Planning: requirements, design, UX design, dev plan | `solution-planner`; `skill-orchestrator` for a multi-domain system |
+| `develop` | Development: assign, develop, task gate, per task | `orchestrator` and the engineering skills |
+| `review` | Review: feature gate, the owner's approve or reject, release | `orchestrator` |
+| `improve` | The retrospective loop: decide and apply actions, review the process | `process-improver` |
+
+In Claude Code with the plugin: `/mmmm:planning`, `/mmmm:develop`, `/mmmm:review`,
+`/mmmm:improve`. In other agents, ask for the state by name ("start planning the X feature").
+
+The specialists:
+
 | Skill | Use it to |
 |---|---|
-| `skill-orchestrator` | Run the whole pipeline, phase by phase, with a human gate after each |
+| `skill-orchestrator` | Run the whole pipeline for a larger system, one specialist skill per phase, with a human gate after each |
 | `solution-planner` | Requirements → system design → UX design → dev plan with TDD test cases |
 | `requirements-engineering` | Elicit, specify and validate requirements; story mapping |
 | `solution-architecture` | System design, ADRs, capacity against measured limits |
@@ -54,9 +69,42 @@ Skills load on their own when a request matches their description.
 | `software-tester-execution` | Run, triage, report and sign off |
 | `process-improver` | Apply accepted retrospective actions; review the process across features |
 
+## How a skill works in a project
+
+An agent does not read the skills up front. At the start of a session it sees only each installed
+skill's name and description. When a request matches a description, the agent loads that skill's
+`SKILL.md`; the skill then reads the project's own rules (`docs/overview/tech-stack.md`, the test
+gate, the project instructions file) before any of its defaults, and opens a reference or runs a
+script only when the task needs it. The result is written to a file and the skill stops at a gate
+for the owner. The next skill starts from that file, not from the conversation, so work can stop,
+resume, or move to another agent.
+
+![How a skill works in a project: the agent matches a request against skill descriptions, loads SKILL.md, reads the project's rules first, then the references the task needs, writes an artifact and stops at the owner's gate](docs/diagrams/skill-lifecycle.svg)
+
 ## How the skills work together
 
-`skill-orchestrator` runs the phases in order. Each phase is one skill, ends with an artifact, and
+A feature moves through three states, and a person decides at the end of each.
+
+![Feature workflow: planning (requirements, system design, UX/UI design, dev plan), development (assign, develop, task gate, repeated per task), then review (feature gate, human review, release)](docs/diagrams/feature-workflow.svg)
+
+- **Planning** (`planning`). `solution-planner` writes one artifact per phase under
+  `docs/features/<feature>/v<version>/`: `requirements.md`, `design.md`, `ux-design.md`, then
+  `dev-plan.md` with the tasks and their TDD test cases. The owner approves each artifact before
+  the next phase starts.
+- **Development** (`develop`). `orchestrator` takes the approved dev plan and assigns each ready task to an
+  engineering skill (`software-engineer-backend`, `web-developer`, `ai-engineer`,
+  `devops-engineer`), which develops it test-first. A task ends with its task gate: the checks and
+  the tests for the change. A green task moves to `review` and the next task starts, with no stop
+  for review in between. The last task, owned by `software-tester-automation`, runs the full suite.
+- **Review** (`review`). When every task is in `review`, the feature gate runs the full suite once, a
+  retrospective is written, and the owner reviews the whole feature: `approve`, or
+  `reject T-XXX` with notes, which sends that task back to development. Approval of the last task
+  releases the feature.
+
+### The same pipeline, one specialist skill per phase
+
+For a larger system, `skill-orchestrator` runs the phases in order, with a specialist skill for
+each in place of `solution-planner`. Each phase is one skill, ends with an artifact, and
 stops at a gate the owner approves before the next phase starts. Domain contracts (phase 2.5) are
 written only when the system has two or more domains that talk across a network boundary.
 Development tasks are not reviewed one by one: when every task has passed its own task gate, the

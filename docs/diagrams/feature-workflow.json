@@ -1,0 +1,209 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Feature workflow",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "planning",
+      "label": "Planning state: solution-planner, the owner approves each artifact"
+    },
+    {
+      "id": "development",
+      "label": "Development state: orchestrator and the engineering skills"
+    },
+    {
+      "id": "review",
+      "label": "Review state: the owner"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "requirements",
+      "lane": "planning",
+      "col": 0,
+      "type": "external",
+      "label": "Requirements",
+      "sublabel": "requirements.md",
+      "width": 132
+    },
+    {
+      "id": "design",
+      "lane": "planning",
+      "col": 1,
+      "type": "external",
+      "label": "System design",
+      "sublabel": "design.md",
+      "width": 132
+    },
+    {
+      "id": "ux",
+      "lane": "planning",
+      "col": 2,
+      "type": "external",
+      "label": "UX/UI design",
+      "sublabel": "ux-design.md",
+      "width": 132
+    },
+    {
+      "id": "dev_plan",
+      "lane": "planning",
+      "col": 3,
+      "type": "cloud",
+      "label": "Dev plan",
+      "sublabel": "tasks + TDD test cases",
+      "width": 132
+    },
+    {
+      "id": "assign",
+      "lane": "development",
+      "col": 3,
+      "type": "cloud",
+      "label": "Assign",
+      "sublabel": "next ready task",
+      "width": 132
+    },
+    {
+      "id": "develop",
+      "lane": "development",
+      "col": 4,
+      "type": "backend",
+      "label": "Develop",
+      "sublabel": "engineering skill, TDD",
+      "width": 132
+    },
+    {
+      "id": "task_gate",
+      "lane": "development",
+      "col": 5,
+      "type": "database",
+      "label": "Task gate",
+      "sublabel": "tests for the change",
+      "width": 132
+    },
+    {
+      "id": "feature_gate",
+      "lane": "review",
+      "col": 5,
+      "type": "database",
+      "label": "Feature gate",
+      "sublabel": "all tasks in review",
+      "width": 132
+    },
+    {
+      "id": "human_review",
+      "lane": "review",
+      "col": 4,
+      "type": "security",
+      "label": "Human review",
+      "sublabel": "once per feature",
+      "width": 132
+    },
+    {
+      "id": "released",
+      "lane": "review",
+      "col": 3,
+      "type": "frontend",
+      "label": "Release",
+      "sublabel": "version tag",
+      "width": 132
+    }
+  ],
+  "edges": [
+    {
+      "from": "requirements",
+      "to": "design"
+    },
+    {
+      "from": "design",
+      "to": "ux"
+    },
+    {
+      "from": "ux",
+      "to": "dev_plan"
+    },
+    {
+      "from": "dev_plan",
+      "to": "assign",
+      "variant": "emphasis"
+    },
+    {
+      "from": "assign",
+      "to": "develop",
+      "fromSide": "right",
+      "toSide": "left",
+      "route": "straight"
+    },
+    {
+      "from": "develop",
+      "to": "task_gate",
+      "fromSide": "right",
+      "toSide": "left",
+      "route": "straight"
+    },
+    {
+      "from": "task_gate",
+      "to": "assign",
+      "label": "next task",
+      "role": "return",
+      "variant": "dashed"
+    },
+    {
+      "from": "task_gate",
+      "to": "feature_gate",
+      "variant": "emphasis"
+    },
+    {
+      "from": "feature_gate",
+      "to": "human_review"
+    },
+    {
+      "from": "human_review",
+      "to": "released",
+      "label": "approve",
+      "variant": "emphasis"
+    },
+    {
+      "from": "human_review",
+      "to": "develop",
+      "label": "reject",
+      "role": "error",
+      "variant": "security"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Planning",
+      "items": [
+        "solution-planner writes one artifact per phase",
+        "The owner approves each artifact before the next phase",
+        "Deeper work goes to requirements-engineering, solution-architecture, software-tester-design"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Development",
+      "items": [
+        "orchestrator assigns each task to software-engineer-backend, web-developer, ai-engineer or devops-engineer",
+        "A task that passes its task gate moves to review, and work continues",
+        "software-tester-automation owns the last task and the feature gate"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Review",
+      "items": [
+        "One human review per feature, not per task",
+        "Only the owner marks a task done",
+        "A rejected task returns to development with the owner's notes"
+      ]
+    }
+  ]
+}

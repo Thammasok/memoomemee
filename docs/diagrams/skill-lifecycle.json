@@ -1,0 +1,184 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "How a skill works in a project",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      1040,
+      660
+    ]
+  },
+  "lanes": [
+    {
+      "id": "owner",
+      "label": "Owner"
+    },
+    {
+      "id": "agent",
+      "label": "Agent (Claude Code, Codex, opencode)"
+    },
+    {
+      "id": "skill",
+      "label": "Skill"
+    },
+    {
+      "id": "project",
+      "label": "Project"
+    }
+  ],
+  "mainPath": [
+    "request",
+    "match",
+    "skill_md",
+    "rules",
+    "references",
+    "artifact",
+    "gate"
+  ],
+  "nodes": [
+    {
+      "id": "request",
+      "lane": "owner",
+      "col": 1,
+      "type": "external",
+      "label": "Request",
+      "sublabel": "plain words, no skill name",
+      "width": 168
+    },
+    {
+      "id": "gate",
+      "lane": "owner",
+      "col": 5,
+      "type": "security",
+      "label": "Gate",
+      "sublabel": "approve or reject",
+      "tag": "human",
+      "width": 168
+    },
+    {
+      "id": "listing",
+      "lane": "agent",
+      "col": 0,
+      "type": "cloud",
+      "label": "Skill listing",
+      "sublabel": "names + descriptions only",
+      "width": 168
+    },
+    {
+      "id": "match",
+      "lane": "agent",
+      "col": 1,
+      "type": "cloud",
+      "label": "Match",
+      "sublabel": "the description decides",
+      "width": 168
+    },
+    {
+      "id": "skill_md",
+      "lane": "skill",
+      "col": 2,
+      "type": "backend",
+      "label": "SKILL.md",
+      "sublabel": "loaded on a match",
+      "width": 168
+    },
+    {
+      "id": "references",
+      "lane": "skill",
+      "col": 4,
+      "type": "backend",
+      "label": "References + scripts",
+      "sublabel": "only what the task needs",
+      "width": 168
+    },
+    {
+      "id": "rules",
+      "lane": "project",
+      "col": 3,
+      "type": "database",
+      "label": "Project rules",
+      "sublabel": "tech-stack.md, test gate",
+      "width": 168
+    },
+    {
+      "id": "artifact",
+      "lane": "project",
+      "col": 5,
+      "type": "database",
+      "label": "Artifact",
+      "sublabel": "docs/features/<feature>/",
+      "width": 168
+    }
+  ],
+  "edges": [
+    {
+      "from": "listing",
+      "to": "match"
+    },
+    {
+      "from": "request",
+      "to": "match",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "from": "match",
+      "to": "skill_md"
+    },
+    {
+      "from": "skill_md",
+      "to": "rules",
+      "label": "reads first"
+    },
+    {
+      "from": "rules",
+      "to": "references",
+      "label": "rules win"
+    },
+    {
+      "from": "references",
+      "to": "artifact",
+      "label": "writes"
+    },
+    {
+      "from": "artifact",
+      "to": "gate",
+      "label": "stops for review",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Loaded in three steps",
+      "items": [
+        "Every session sees each skill's name and description, nothing more",
+        "The body of SKILL.md is read only when a request matches",
+        "A reference or script is read only when the task needs it"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "The project decides",
+      "items": [
+        "docs/overview/tech-stack.md and the project's rules are read before any default",
+        "A project rule overrides the skill",
+        "Installed skills are read-only in the project"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Files connect the skills",
+      "items": [
+        "Each skill writes one artifact and stops at a gate",
+        "The next skill starts from that file, not from the conversation",
+        "So work can stop, resume, or move to another agent"
+      ]
+    }
+  ]
+}
