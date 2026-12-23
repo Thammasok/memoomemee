@@ -54,6 +54,32 @@ Skills load on their own when a request matches their description.
 | `software-tester-execution` | Run, triage, report and sign off |
 | `process-improver` | Apply accepted retrospective actions; review the process across features |
 
+## How the skills work together
+
+`skill-orchestrator` runs the phases in order. Each phase is one skill, ends with an artifact, and
+stops at a gate the owner approves before the next phase starts. Domain contracts (phase 2.5) are
+written only when the system has two or more domains that talk across a network boundary.
+Development tasks are not reviewed one by one: when every task has passed its own task gate, the
+full suite runs once and the owner reviews the whole feature at the feature gate.
+
+![Software delivery workflow: requirements, system design, optional domain contracts, test design, task plan, engineering, test automation, test execution, then the owner's feature gate](docs/diagrams/delivery-workflow.svg)
+
+### Retrospective loop
+
+The process improves itself, but never by itself. At each feature gate `orchestrator` writes a
+retrospective from the friction the tasks recorded, and its proposed actions join the open list in
+`docs/overview/retrospectives.md`. The owner accepts or rejects each action. `process-improver`
+applies an accepted action as an edit to a skill, a rule or a document, one commit per action, and
+gives it a yes-or-no check that the next feature's retrospective has to answer from evidence. Only
+then does the action move to the archive; a rejected action goes there with its reason. After
+every third feature gate, a process review looks across features and adds new pending actions.
+
+![Retrospective loop: tasks record friction, the feature gate triggers a retrospective, proposed actions go to the open list, the owner decides, process-improver applies accepted actions, and each is verified by the next feature before it is archived](docs/diagrams/retrospective-loop.svg)
+
+The diagrams follow the reader's light or dark theme. Each has an interactive version
+(`docs/diagrams/*.html`: open the file in a browser to search, trace a path and export) and a
+source specification (`docs/diagrams/*.json`), made with [Archify](https://github.com/tt-a1i/archify).
+
 ## What the skills expect from a project
 
 The skills write their artifacts under `docs/features/<feature>/v<version>/` (one Markdown file
@@ -97,6 +123,7 @@ evals/
   triggers.json                        which skill each request should load
   run-triggers.mjs                     runs those requests in Claude Code, opencode or Codex
 scripts/validate.mjs                   static checks, no dependencies
+docs/diagrams/                         workflow diagrams: source (.json), image (.svg), interactive (.html)
 ```
 
 ## License

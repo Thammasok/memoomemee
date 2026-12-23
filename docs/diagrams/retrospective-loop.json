@@ -1,0 +1,195 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Retrospective loop",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "lanes": [
+    {
+      "id": "delivery",
+      "label": "Feature delivery (orchestrator)"
+    },
+    {
+      "id": "records",
+      "label": "Records in docs/overview/"
+    },
+    {
+      "id": "owner",
+      "label": "Owner"
+    },
+    {
+      "id": "improver",
+      "label": "process-improver"
+    }
+  ],
+  "mainPath": [
+    "friction",
+    "gate",
+    "retro",
+    "open",
+    "decision",
+    "apply",
+    "to_verify",
+    "archive"
+  ],
+  "nodes": [
+    {
+      "id": "friction",
+      "lane": "delivery",
+      "col": 0,
+      "type": "backend",
+      "label": "Tasks",
+      "sublabel": "friction: lines",
+      "width": 152
+    },
+    {
+      "id": "gate",
+      "lane": "delivery",
+      "col": 1,
+      "type": "security",
+      "label": "Feature gate",
+      "sublabel": "full suite green",
+      "width": 152
+    },
+    {
+      "id": "retro",
+      "lane": "delivery",
+      "col": 2,
+      "type": "cloud",
+      "label": "Retrospective",
+      "sublabel": "retrospective.md",
+      "width": 152
+    },
+    {
+      "id": "decision",
+      "lane": "owner",
+      "col": 3,
+      "type": "security",
+      "label": "Decide each action",
+      "sublabel": "accept or reject",
+      "tag": "human",
+      "width": 152
+    },
+    {
+      "id": "apply",
+      "lane": "improver",
+      "col": 4,
+      "type": "frontend",
+      "label": "Apply",
+      "sublabel": "edit skill, rule or doc",
+      "width": 152
+    },
+    {
+      "id": "review",
+      "lane": "improver",
+      "col": 1,
+      "type": "frontend",
+      "label": "Process review",
+      "sublabel": "every 3rd feature gate",
+      "width": 152
+    },
+    {
+      "id": "open",
+      "lane": "records",
+      "col": 2,
+      "type": "database",
+      "label": "Open actions",
+      "sublabel": "retrospectives.md",
+      "width": 152
+    },
+    {
+      "id": "to_verify",
+      "lane": "records",
+      "col": 4,
+      "type": "database",
+      "label": "To verify",
+      "sublabel": "has a Verify by check",
+      "width": 152
+    },
+    {
+      "id": "archive",
+      "lane": "records",
+      "col": 5,
+      "type": "database",
+      "label": "Archive",
+      "sublabel": "done or rejected",
+      "width": 152
+    }
+  ],
+  "edges": [
+    {
+      "from": "friction",
+      "to": "gate"
+    },
+    {
+      "from": "gate",
+      "to": "retro"
+    },
+    {
+      "from": "retro",
+      "to": "open",
+      "label": "proposed actions"
+    },
+    {
+      "from": "open",
+      "to": "decision"
+    },
+    {
+      "from": "decision",
+      "to": "apply",
+      "label": "accept",
+      "variant": "emphasis"
+    },
+    {
+      "from": "apply",
+      "to": "to_verify",
+      "label": "one commit per action"
+    },
+    {
+      "from": "to_verify",
+      "to": "archive",
+      "label": "next feature proves it"
+    },
+    {
+      "from": "review",
+      "to": "open",
+      "label": "new pending rows",
+      "role": "branch",
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Nothing changes without the owner",
+      "items": [
+        "The retrospective proposes actions; the owner accepts or rejects each one",
+        "A rejected action goes to the archive with its reason",
+        "Actions that need code become a dev task, not an edit"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Every action is checked later",
+      "items": [
+        "An applied action gets a yes-or-no Verify by check",
+        "The next feature's retrospective answers it from evidence",
+        "Only then is the action closed in the archive"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Installed skills stay read-only",
+      "items": [
+        "An action aimed at an installed skill becomes a project rule",
+        "The rule overrides the skill in that project",
+        "It is listed as worth proposing upstream"
+      ]
+    }
+  ]
+}
