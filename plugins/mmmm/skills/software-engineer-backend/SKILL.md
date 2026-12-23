@@ -72,7 +72,7 @@ different stack goes to the owner first.
 ## 1. Stack & Defaults
 
 ```
-Runtime:    Node.js 20 LTS (TypeScript strict mode)
+Runtime:    Node.js 24 LTS (TypeScript strict mode)
 Framework:  Express.js (simple APIs) | NestJS (enterprise/complex)
 Data access: Prisma (default) | Drizzle (edge/perf) | Knex (raw-SQL control) | TypeORM (legacy)
 Database:   PostgreSQL (relational) | MongoDB (document) | Redis (cache/queue)

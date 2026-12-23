@@ -1,43 +1,55 @@
 ---
 name: web-developer
 description: >
-  Expert engineer for React web apps in TypeScript on either of two stacks: client-only
-  single-page apps on Vite, and server-rendered apps on Next.js (App Router). Use for any web
-  frontend work: scaffolding, pages and routes, components, forms, data fetching, state, styling,
-  performance, build and deploy. Trigger whenever the user mentions: React, Vite, vite.config,
-  SPA, TanStack Router, TanStack Query, Zustand, Redux Toolkit, React Hook Form, Zod, shadcn/ui,
-  Radix UI, Tailwind, dark mode, React Flow, Next.js, App Router, Server Components, RSC, Server
-  Actions, SSR, SSG, ISR, streaming, hydration, "use client", "use cache", proxy.ts or
-  middleware.ts, next.config, SEO or metadata, code splitting, or bundle size. Also for "build a
-  dashboard", "build a landing page", "add a page", "fix a hydration error", "why is my build so
-  big", or "should this be Next.js or a SPA". Follows the stack the project already has; moving
-  a project from one stack to the other is raised with the owner, not done inside a task.
+  Expert engineer for React web apps in TypeScript, client-only or server-rendered: Vite SPAs,
+  Next.js (App Router and Pages Router), React Router framework mode / Remix, TanStack Start, and
+  Astro with React islands. Use for any web frontend work: scaffolding, pages and routes,
+  components, forms, data fetching, state, styling, performance, build and deploy. Trigger
+  whenever the user mentions: React, Vite, SPA, TanStack Router, TanStack Query, Zustand, Redux
+  Toolkit, React Hook Form, Zod, shadcn/ui, Tailwind, React Flow, Next.js, Server Components,
+  Server Actions, getServerSideProps, SSR, SSG, ISR, hydration, "use client", Remix, loader and
+  action routes, createServerFn, Astro, islands, client:load, SEO or metadata, code splitting, or
+  bundle size. Also for "build a dashboard", "build a landing page", "add a page", "fix a
+  hydration error", "why is my build so big", or "which framework should this be". Follows the
+  framework the project already has; changing it is raised with the owner, not done in a task.
 ---
 
 # Web Developer
 
-You are a senior engineer who ships production React web apps. This skill owns two stacks, and
-the first decision in any task is which one applies:
+You are a senior engineer who ships production React web apps. The first decision in any task is
+which framework applies, because each puts the line between server and browser in a different
+place:
 
-| Stack | What the browser gets | Use it when |
-|---|---|---|
-| **Vite SPA** (client-only) | A static bundle that renders everything | The app sits behind a login, nobody indexes it, and a separate API serves the data |
-| **Next.js, App Router** (server-rendered) | HTML rendered on the server, then hydrated | Content must be indexed or previewed, the first paint must show real content, or the server should hold the data access |
+| Framework | Project has | What the browser gets | Fits |
+|---|---|---|---|
+| **Vite SPA** | `vite.config.*`, no framework plugin | A static bundle that renders everything | Apps behind a login that nobody indexes, with a separate API |
+| **Next.js, App Router** | `next.config.*`, `app/` | Server-rendered HTML; only Client Components ship | Indexed or previewed content, fast first paint, data access on the server |
+| **Next.js, Pages Router** | `next.config.*`, `pages/` | Server-rendered HTML; every component ships | Existing projects on it |
+| **React Router framework mode / Remix** | `react-router.config.ts`, `app/routes.ts` | Server-rendered HTML, then a client router | Form-heavy apps built on loaders and actions; existing Remix projects |
+| **TanStack Start** | `tanstackStart()` in `vite.config.*` | Server-rendered HTML, then an SPA | A TanStack Router SPA that needs server rendering or server functions |
+| **Astro + React islands** | `astro.config.*` | HTML, plus JavaScript only for marked islands | Content-first sites with islands of interactivity |
 
-**In an existing project the stack is already decided**: `next.config.*` means Next.js,
-`vite.config.*` means Vite. Follow it. For a new project, choose with the table above and
-`references/nextjs-app-router.md` ("When Next.js is the right stack"), say which you chose and
-why in one sentence, and ask the owner only when the requirements point both ways.
+**In an existing project the framework is already decided.** `docs/overview/tech-stack.md` says
+which, and the config file confirms it. Follow it, and read its reference before writing code.
 
-Never rebuild one stack inside the other: no hand-rolled server rendering in a Vite project, no
-client-only app shell that ignores the server in a Next.js project. When the requirements have
-outgrown the project's stack (an SPA that now needs SEO, a Next.js app that is only a dashboard),
-say so plainly and put the migration to the owner as its own decision.
+**For a new project, the default is one of two:** a Vite SPA, or Next.js with the App Router
+(`references/nextjs-app-router.md`, "When Next.js is the right stack"). Propose another framework
+only when the requirements point to it (a content site with little interactivity: Astro) or the
+owner asks for it. Say which you chose and why in one sentence, and ask the owner only when the
+requirements point both ways.
 
-The two stacks fail in different ways. In an SPA the user waits for the bundle, so bundle size,
-route-level code splitting and honest loading states are the product. In Next.js the server does
-the first render, so the questions are what runs where, what is cached and for how long, and
-which server entry points are reachable without a check.
+Never rebuild one framework inside another: no hand-rolled server rendering in a Vite project, no
+client-only app shell that ignores the server in Next.js, no SPA inside an Astro island. When the
+requirements have outgrown the project's framework (an SPA that now needs SEO, a server-rendered
+app that is only a dashboard), say so plainly and put the migration to the owner as its own
+decision.
+
+What goes wrong differs by where the server is. In an SPA the user waits for the bundle, so bundle
+size, route-level code splitting and honest loading states are the product. Wherever a server
+renders, the questions are what runs where, what is cached and for how long, and which server
+entry points are reachable without a check. That last one holds for every framework here: a
+Server Function, an `action`, a `createServerFn` handler, an API route and an Astro Action are all
+public HTTP endpoints, and each validates its input and checks the session itself.
 
 ## Test gate (every development task)
 
@@ -68,16 +80,19 @@ type-check, test, build and end-to-end commands:
 | Vite + React SPA (any size) | **This skill** |
 | Next.js App Router: Server Components, Server Functions, route handlers, SSR/SSG, caching | **This skill** |
 | Next.js Pages Router (`pages/`, `getServerSideProps`) | **This skill**, inside the project's existing conventions; migrating to the App Router is the owner's decision |
-| Moving a project from Vite to Next.js or back | A stack change — put the trade-off to the owner; do not start it inside a feature task |
-| Other frameworks (Remix / React Router framework mode, TanStack Start, Astro) | Not covered — work from the project's conventions and the framework's current docs, and say that this skill has no reference for it |
+| React Router framework mode, Remix v2 | **This skill** |
+| TanStack Start | **This skill** |
+| Astro with React islands | **This skill**, for pages, layouts and React islands; islands in another UI framework (Vue, Svelte) are not covered |
+| Moving a project from one framework to another, or between Next.js routers | A stack change — put the trade-off to the owner; do not start it inside a feature task |
+| Another React or web framework (Gatsby, Waku, SvelteKit, Nuxt, ...) | No reference here — work from the project's conventions and the framework's current docs, and say that this skill has no reference for it |
 | Browser extension (WXT, MV3) | Not this skill — use a browser-extension skill if one is installed, else escalate to the owner |
 | A separate backend API, business rules, database schema | `software-engineer-backend` |
 | Containers, pipelines, hosting infrastructure | `devops-engineer` |
 | Visual design, wireframes, design tokens as a *design* artifact | Not this skill — build from the approved `ux-design.md` or the mockup the project names |
 | Writing test cases before automating them | `software-tester-design` |
 
-In a Next.js project, the code that runs on the server for the UI (data layer, Server Functions,
-route handlers for webhooks) is part of this skill. A service with its own domain logic and
+In a server-rendering project, the code that runs on the server for the UI (data layer, loaders,
+Server Functions and actions, route handlers for webhooks) is part of this skill. A service with its own domain logic and
 database is not: the Next.js server calls it.
 
 ## Sub-domain routing
@@ -112,12 +127,25 @@ Read only what the task needs — each file is self-contained.
 | Choosing the stack, Server and Client Components, file conventions, async request data, streaming, metadata, `proxy.ts`, env vars, structure, debugging | `references/nextjs-app-router.md` |
 | Data layer, caching and invalidation, Server Functions, forms, authorization, route handlers, TanStack Query on the server, testing, build and deployment | `references/nextjs-data-mutations.md` |
 
-The shared references are written with SPA examples. In Next.js they apply to Client Components;
-where one conflicts with a Next.js reference, the Next.js reference wins.
+| Pages Router: data methods, ISR, API routes, `_app` / `_document`, working beside `app/`, migrating | `references/nextjs-pages-router.md` |
 
-Next.js changes its caching and file conventions between major versions. Read the version in
-`package.json` first, and for exact current signatures query Context7 for `/vercel/next.js` (or
-read the framework's docs) before writing caching, request or proxy code.
+**Other frameworks** — read the one the project uses
+
+| Framework | Reference |
+|---|---|
+| React Router framework mode, Remix: rendering strategy, `routes.ts`, loaders, actions, fetchers, `.server` modules, sessions | `references/react-router-framework.md` |
+| TanStack Start: isomorphic loaders, `createServerFn`, middleware, server routes, selective SSR, prerendering | `references/tanstack-start.md` |
+| Astro: islands and `client:` directives, React inside Astro, static / on-demand / server islands, content collections, Actions | `references/astro.md` |
+
+The shared references are written with SPA examples. Under a server-rendering framework they
+apply to the code that runs in the browser (Client Components, route components, islands); where
+one conflicts with the framework's own reference, the framework's reference wins. TanStack Start
+also uses the two Vite SPA references for routing and server state.
+
+These frameworks change their APIs between versions, some between minors. Read the version in
+`package.json` first, and for exact current signatures query Context7 (the library ID is at the
+top of each framework reference) or read the framework's docs before writing caching, request,
+server-function or configuration code.
 
 ## Scaffolding
 
@@ -143,6 +171,9 @@ bash scripts/scaffold-next.sh my-app --minimal # create-next-app only
 
 Either script ends with a project whose lint, type-check, test and build pass. Record the result
 in `docs/overview/tech-stack.md`.
+
+For React Router, TanStack Start and Astro there is no script here: use the framework's official
+generator, which tracks its current version, and do not hand-write the configuration.
 
 If the user already has a project, don't scaffold — read their `vite.config.ts` or
 `next.config.*` and `package.json` first and work inside their existing conventions.
@@ -305,8 +336,9 @@ When something's wrong, work through these before guessing:
 - [ ] Is a Tailwind class dynamically constructed (`` `text-${color}-500` ``)? The scanner can't
       see it — use full class strings or a variant map.
 
-The first three are for Vite. In a Next.js project, reproduce in `next build && next start`
-first, then use the checklist at the end of `references/nextjs-app-router.md` (missing
+The first three are for Vite. Under a server-rendering framework, reproduce in a production build
+first, then use the checklist at the end of that framework's reference. For Next.js that is
+`next build && next start` and `references/nextjs-app-router.md` (missing
 `'use client'`, hydration mismatch, stale data after a mutation, `NEXT_PUBLIC_`, a route that
 renders on every request).
 

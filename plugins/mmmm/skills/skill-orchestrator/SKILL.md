@@ -107,7 +107,7 @@ When Phase 2.5 applies, invoke `domain-contract-designer` with the Phase 2 outpu
 **Stack-routing rule** — orchestrator reads `implementation.skill` from each contract
 to route Phase 6 to the correct engineering skill. This plugin ships two:
 - `software-engineer-backend` → domains with `implementation.stack: node` / `typescript`
-- `web-developer` → a React web app: a Vite SPA or a Next.js app
+- `web-developer` → a React web app: Vite SPA, Next.js, React Router / Remix, TanStack Start or Astro
 
 Which library, version and command each of them uses comes from `docs/overview/tech-stack.md`
 (template and rules: `../orchestrator/refs/tech-stack.md`). It is written at Phase 2 and approved at that

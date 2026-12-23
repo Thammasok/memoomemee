@@ -10,7 +10,7 @@ Result is smaller, faster to pull, and has less attack surface.
 
 ```dockerfile
 # ---- build ----
-FROM node:20-slim AS build
+FROM node:24-slim AS build
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci                        # includes devDeps for the build
@@ -19,7 +19,7 @@ RUN npm run build                 # tsc → dist/
 RUN npm prune --omit=dev          # drop devDeps from node_modules
 
 # ---- runtime ----
-FROM node:20-slim AS runtime
+FROM node:24-slim AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app/node_modules ./node_modules

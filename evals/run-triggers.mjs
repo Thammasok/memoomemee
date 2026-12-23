@@ -26,7 +26,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const PLUGIN = join(ROOT, 'plugins', 'software-delivery')
+const PLUGIN = join(ROOT, 'plugins', 'mmmm')
 const SKILLS = readdirSync(join(PLUGIN, 'skills'), { withFileTypes: true })
   .filter((d) => d.isDirectory())
   .map((d) => d.name)

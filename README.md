@@ -23,15 +23,15 @@ Add `--global` to install for every project of yours, and leave `--agent` out to
 To install only some skills, name them with `--skill`; include `orchestrator` whenever you take
 a development skill, because they read its default test gate (`../orchestrator/refs/test-gate.md`).
 
-**Claude Code plugin** — skills are namespaced (`/software-delivery:solution-planner`) and update
+**Claude Code plugin** — skills are namespaced (`/mmmm:solution-planner`) and update
 with the plugin:
 
 ```
 /plugin marketplace add Thammasok/memoomemee
-/plugin install software-delivery@memoomemee
+/plugin install mmmm@memoomemee
 ```
 
-To try a local checkout without installing: `claude --plugin-dir ./plugins/software-delivery`.
+To try a local checkout without installing: `claude --plugin-dir ./plugins/mmmm`.
 
 Skills load on their own when a request matches their description.
 
@@ -46,7 +46,7 @@ Skills load on their own when a request matches their description.
 | `domain-contract-designer` | Stack-agnostic domain contracts and a build order |
 | `orchestrator` | Assign `dev-plan.md` tasks, track status, run the feature gate and review |
 | `software-engineer-backend` | Node.js / TypeScript server-side work |
-| `web-developer` | React web apps in TypeScript: Vite single-page apps and Next.js (App Router) |
+| `web-developer` | React web apps in TypeScript: Vite SPAs, Next.js (App and Pages Router), React Router / Remix, TanStack Start, Astro islands |
 | `ai-engineer` | LLM apps: prompts, RAG, agents, evals, serving |
 | `devops-engineer` | Containers, CI/CD, infrastructure, observability |
 | `software-tester-design` | Test strategy and `TC-` test cases |
@@ -62,10 +62,10 @@ first, and a project rule always wins over a skill:
 
 | Convention | Where the skills look | Default when there is none |
 |---|---|---|
-| Tech stack: the technology for each concern, and the commands (lint, type-check, test, build, E2E) | `docs/overview/tech-stack.md` | the skill writes it from the code with [`skills/orchestrator/refs/tech-stack.md`](plugins/software-delivery/skills/orchestrator/refs/tech-stack.md) and asks the owner to confirm |
-| Test gate | `.claude/rules/test-gate.md` | [`skills/orchestrator/refs/test-gate.md`](plugins/software-delivery/skills/orchestrator/refs/test-gate.md) |
-| Git workflow | `.claude/rules/git.md` | [`skills/orchestrator/refs/git-workflow.md`](plugins/software-delivery/skills/orchestrator/refs/git-workflow.md) |
-| Retrospective template | — | [`skills/orchestrator/refs/retrospective.md`](plugins/software-delivery/skills/orchestrator/refs/retrospective.md) |
+| Tech stack: the technology for each concern, and the commands (lint, type-check, test, build, E2E) | `docs/overview/tech-stack.md` | the skill writes it from the code with [`skills/orchestrator/refs/tech-stack.md`](plugins/mmmm/skills/orchestrator/refs/tech-stack.md) and asks the owner to confirm |
+| Test gate | `.claude/rules/test-gate.md` | [`skills/orchestrator/refs/test-gate.md`](plugins/mmmm/skills/orchestrator/refs/test-gate.md) |
+| Git workflow | `.claude/rules/git.md` | [`skills/orchestrator/refs/git-workflow.md`](plugins/mmmm/skills/orchestrator/refs/git-workflow.md) |
+| Retrospective template | — | [`skills/orchestrator/refs/retrospective.md`](plugins/mmmm/skills/orchestrator/refs/retrospective.md) |
 
 To make the gate concrete for a project, copy the two defaults into its `.claude/rules/` and fill
 in the project's commands.
@@ -78,9 +78,9 @@ action as a project rule that overrides the skill, and lists it as worth proposi
 | Check | Command | Costs model calls |
 |---|---|---|
 | Format, limits, file references, portability, eval coverage | `node scripts/validate.mjs` | no |
-| Claude Code's own manifest and frontmatter checks | `claude plugin validate ./plugins/software-delivery --strict` | no |
+| Claude Code's own manifest and frontmatter checks | `claude plugin validate ./plugins/mmmm --strict` | no |
 | The right skill loads for a request, per agent | `node evals/run-triggers.mjs --agent claude` (or `opencode`, `codex`) | yes |
-| A skill makes the answer better than no skill | `claude plugin eval ./plugins/software-delivery` | yes |
+| A skill makes the answer better than no skill | `claude plugin eval ./plugins/mmmm` | yes |
 
 The first check runs in CI on every push. The evals are run by hand before a release and after
 any change to a `description`; see [`evals/README.md`](evals/README.md).
@@ -89,7 +89,7 @@ any change to a `description`; see [`evals/README.md`](evals/README.md).
 
 ```
 .claude-plugin/marketplace.json        the marketplace (this repository)
-plugins/software-delivery/
+plugins/mmmm/
   .claude-plugin/plugin.json           the plugin manifest
   skills/<name>/SKILL.md               one folder per skill, with its references and scripts
   evals/<case>/                        output-quality cases for `claude plugin eval`

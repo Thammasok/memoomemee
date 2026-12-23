@@ -59,7 +59,7 @@ Each criterion should be independently verifiable:
 
 | Agent | Assign When | Executed by skill |
 |---|---|---|
-| `software-engineer` | Implement code: models, services, APIs, UI, migrations | `software-engineer-backend` (API, DB, poller, webhook) · `web-developer` (web UI: Vite SPA or Next.js) |
+| `software-engineer` | Implement code: models, services, APIs, UI, migrations | `software-engineer-backend` (API, DB, poller, webhook) · `web-developer` (web UI: Vite SPA, Next.js, React Router / Remix, TanStack Start or Astro) |
 | `software-tester` | Write and run tests: unit, integration, E2E | `software-tester-automation` (write) · `software-tester-execution` (run + triage) |
 | `reviewer` | Human review gate — code review, UAT, security review | Human — never an agent |
 

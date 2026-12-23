@@ -4,7 +4,7 @@
 
 ```dockerfile
 # ── Stage 1: Build ────────────────────────────────────────────────────────────
-FROM node:20.14-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 
 # Copy dependency manifests first (layer cache optimization)
@@ -15,7 +15,7 @@ COPY . .
 RUN npm run build
 
 # ── Stage 2: Runtime ──────────────────────────────────────────────────────────
-FROM node:20.14-alpine AS runtime
+FROM node:24-alpine AS runtime
 
 # Non-root user
 RUN addgroup -S appgroup && adduser -S appuser -G appgroup
@@ -38,7 +38,7 @@ ENTRYPOINT ["node", "dist/server.js"]
 
 | Stack | Recommended base |
 |---|---|
-| Node.js | `node:20-alpine` |
+| Node.js | `node:24-alpine` |
 | Python | `python:3.12-slim` |
 | Go | `golang:1.22-alpine` (build) → `gcr.io/distroless/static` (runtime) |
 | Java | `eclipse-temurin:21-jre-alpine` |

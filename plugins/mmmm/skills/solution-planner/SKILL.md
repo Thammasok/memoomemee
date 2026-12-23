@@ -399,7 +399,7 @@ requires: design.md
 | Agent | When to assign |
 |---|---|
 | `software-engineer-backend` | Server-side work: routes, services, repositories, schemas and validation, migrations, auth, logging, and rules shared with the client |
-| `web-developer` | React web app work (Vite SPA or Next.js): routes, views, components, hooks, translation catalogues, UI components per the approved `ux-design.md` |
+| `web-developer` | React web app work (Vite SPA, Next.js, React Router / Remix, TanStack Start or Astro): routes, views, components, hooks, translation catalogues, UI components per the approved `ux-design.md` |
 | `ai-engineer` | The AI-specific work the Phase 2 ADRs settled: prompts and prompt templates, structured-output schemas and their validation, the RAG pipeline (chunking strategy, embedding choice, hybrid search, reranking), the agent loop and its tool definitions, guardrails, and the eval harness |
 | `software-tester-design` | Designs all formal TC-xxx test cases (unit boundaries, API, E2E, integration) — runs first; depends only on requirements/design |
 | `software-tester-automation` | Converts the TC-E cases into runnable scripts and runs the feature gate — depends on ALL engineering tasks + the design task |

@@ -38,7 +38,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - run: npm ci
@@ -156,7 +156,7 @@ variables:
 
 lint:
   stage: lint
-  image: node:20-alpine
+  image: node:24-alpine
   cache:
     key: $CI_COMMIT_REF_SLUG
     paths: [node_modules/]
@@ -164,7 +164,7 @@ lint:
 
 test:
   stage: test
-  image: node:20-alpine
+  image: node:24-alpine
   script: [npm ci, npm test -- --coverage]
   coverage: '/Lines\s*:\s*(\d+(?:\.\d+)?)%/'
 
@@ -220,7 +220,7 @@ deploy-production:
 ```yaml
 strategy:
   matrix:
-    node-version: [18, 20, 22]
+    node-version: [20, 22, 24]
     os: [ubuntu-latest, windows-latest]
 ```
 

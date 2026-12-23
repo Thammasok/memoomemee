@@ -35,12 +35,12 @@ in its first sentence, and take out keywords that belong to a neighbour.
 Add a case whenever a skill is added, a description changes, or a wrong load is seen in real use.
 `node scripts/validate.mjs` warns when a skill has no `expect` case or no `reject` case.
 
-## 2. Is the answer better with the skill? (`plugins/software-delivery/evals/`, Claude Code)
+## 2. Is the answer better with the skill? (`plugins/mmmm/evals/`, Claude Code)
 
 ```
-claude plugin eval ./plugins/software-delivery                       # every case, 3 runs, with and without the plugin
-claude plugin eval ./plugins/software-delivery --case 'test-design-*' --runs 1
-claude plugin eval ./plugins/software-delivery --max-cost-usd 10 --json results.json
+claude plugin eval ./plugins/mmmm                       # every case, 3 runs, with and without the plugin
+claude plugin eval ./plugins/mmmm --case 'test-design-*' --runs 1
+claude plugin eval ./plugins/mmmm --max-cost-usd 10 --json results.json
 ```
 
 A case is a folder with `prompt.md` and `graders/*.md`. Each case runs twice, with and without

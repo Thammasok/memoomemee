@@ -197,8 +197,8 @@ Then add shadcn/ui (`npx shadcn@latest init`) and Playwright. In an existing pro
 anything: read `next.config.*`, `package.json` and two existing routes, and follow them.
 
 The Pages Router (`pages/`, `getServerSideProps`) is the older model. Work inside it when the
-project uses it, and do not mix its APIs into `app/`. Migrating a project off it is a stack change
-for the owner to decide.
+project uses it, with `references/nextjs-pages-router.md`, and do not mix its APIs into `app/`.
+Migrating a project off it is a stack change for the owner to decide.
 
 ## Debugging checklist
 

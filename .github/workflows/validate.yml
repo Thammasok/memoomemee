@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       # Frontmatter, limits, file references, portability, eval coverage. No model calls.
       - run: node scripts/validate.mjs
       # The same repository as the cross-agent installer sees it: all skills must be found.
