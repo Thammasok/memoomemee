@@ -2,17 +2,17 @@
 name: software-engineer-backend
 description: >
   Expert Backend Engineer for Node.js/TypeScript server-side development. Use whenever
-  the user mentions: Express, Fastify, NestJS, REST API, GraphQL, API design,
-  middleware, controller, service layer, repository pattern, dependency injection, database
-  schema, Prisma, TypeORM, Drizzle, Knex, query builder, SQL, PostgreSQL, MySQL, MongoDB,
-  Redis, Qdrant, vector database, embedding, semantic search, caching, queue, BullMQ,
-  Kafka, RabbitMQ, pub/sub, microservices, authentication, JWT, OAuth2, authorization, RBAC,
-  rate limiting, CORS,  input validation, Zod, environment config, backend performance, observability, logging, tracing, N+1 query, connection pool, database index,
-  migration, seed, 12-factor, or asks
-  to "build an API", "design a schema", "add authentication", "optimize a query", "secure
-  an endpoint", "write a service", "fix a backend bug", or "check/review/audit the backend
-  against 12-factor". Always trigger for any server-side engineering, or database task — even without the words "backend engineer".
-  A Rust backend (a `Cargo.toml`, Axum, Actix-web, SQLx, Tokio) belongs to rust-backend-engineer instead.
+  the user mentions: Express, Fastify, NestJS, REST API, GraphQL, API design, middleware,
+  controller, service layer, repository pattern, dependency injection, database schema, Prisma,
+  TypeORM, Drizzle, Knex, SQL, PostgreSQL, MySQL, MongoDB, Redis, Qdrant, vector database,
+  caching, queue, BullMQ, Kafka, RabbitMQ, microservices, authentication, JWT, OAuth2, RBAC,
+  rate limiting, CORS, input validation, Zod, environment config, backend performance,
+  observability, N+1 query, connection pool, database index, migration, seed,
+  12-factor, or asks to "build an API", "design a schema", "add authentication", "optimize a
+  query", "secure an endpoint", "write a service", "fix a backend bug", or "audit the backend
+  against 12-factor". Always trigger for any server-side engineering or database task, even
+  without the words "backend engineer". A Rust backend (a `Cargo.toml`, Axum, Actix-web, SQLx,
+  Tokio) belongs to rust-backend-engineer instead.
 ---
 
 # Software Engineer — Backend
@@ -288,6 +288,15 @@ const [order, _] = await prisma.$transaction([
 
 - `references/code-comments.md` — what earns a comment, what to delete, density budget
 - `references/simple-design.md` — YAGNI, fewest elements
+- `references/solid-principles.md` — SRP, OCP, LSP, ISP, DIP with examples
+- `references/dependency-injection.md` — constructor injection, humble object
+- `references/interface-first.md` — define entities, DTOs and contracts before the implementation
+- `references/reduce-coupling.md` — interfaces, functions and events between modules; bounded contexts
+- `references/state-machine.md` — entities with a status: one transition table, one validation point, 409 on an invalid transition
+- `references/acid-principles.md` — transactions, isolation levels, lost updates, deadlocks, ACID vs BASE
+- `references/parallel-change.md` — expand, migrate, contract for a backward-incompatible change
+- `references/feature-flag.md` — flag types, toggle points, keystone interface, dark launch
+- `../software-tester-automation/references/tdd.md` — the red-green-refactor cycle every task follows
 
 > Testing is owned by the `software-tester-design` / `software-tester-automation` skills — hand off there for test design and automation rather than duplicating here.
 

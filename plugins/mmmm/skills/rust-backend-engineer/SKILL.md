@@ -3,16 +3,15 @@ name: rust-backend-engineer
 description: >
   Expert Rust Backend Engineer. Trigger for any Rust server-side task: Axum, Actix-web, Tower,
   REST API, GraphQL (async-graphql), route handler, middleware, service layer, repository pattern,
-  dependency injection, SQLx, SeaORM, Diesel, PostgreSQL, MySQL, MongoDB (mongodb crate), Redis
-  (deadpool-redis), caching, Tokio async/await, Kafka (rdkafka), RabbitMQ (lapin), NATS, pub/sub,
-  microservices, Cargo workspace, JWT (jsonwebtoken), OAuth2, RBAC, rate limiting, CORS, input
-  validation (validator, garde), config-rs, dotenvy, Docker, N+1 query, connection pool (deadpool),
-  migrations (sqlx migrate), testcontainers, TDD, mockall, proptest, thiserror, anyhow, tracing,
-  OpenTelemetry, metrics. Also trigger when the project's backend is Rust (a `Cargo.toml`, or
-  `rust` as the stack in `docs/overview/tech-stack.md` or a domain contract) and the user asks to
-  build an API, design a schema, add auth, optimize a query, secure an endpoint, write a service,
-  fix a backend bug, or mentions crates or any Rust server-side engineering work. A Node.js /
-  TypeScript backend belongs to software-engineer-backend instead.
+  dependency injection, SQLx, SeaORM, Diesel, PostgreSQL, MySQL, MongoDB, Redis (deadpool-redis),
+  caching, Tokio async/await, Kafka (rdkafka), RabbitMQ (lapin), NATS, microservices, Cargo
+  workspace, JWT, OAuth2, RBAC, rate limiting, CORS, input validation (validator, garde), config,
+  Docker, N+1 query, connection pool, migrations, testcontainers, TDD, mockall, proptest,
+  thiserror, anyhow, tracing, OpenTelemetry. Also trigger when the project's backend is Rust (a
+  `Cargo.toml`, or `rust` as the stack in `docs/overview/tech-stack.md` or a domain contract) and
+  the user asks to build an API, design a schema, add auth, optimize a query, secure an endpoint,
+  write a service or fix a backend bug. A Node.js / TypeScript backend belongs to
+  software-engineer-backend instead.
 ---
 
 # Rust Backend Engineer Skill
@@ -75,6 +74,19 @@ Language-neutral guidance lives with `software-engineer-backend` and applies her
   examples are for Node.js; in Rust look for `std::env::var` outside the config module instead
   of `process.env`.
 - `../software-engineer-backend/references/simple-design.md`: YAGNI, fewest elements.
+- `../software-engineer-backend/references/solid-principles.md`,
+  `../software-engineer-backend/references/dependency-injection.md`,
+  `../software-engineer-backend/references/interface-first.md` and
+  `../software-engineer-backend/references/reduce-coupling.md`: design principles. The examples
+  are class-based pseudocode; in Rust an interface is a trait and injection is a constructor
+  that takes `Arc<dyn Trait>` or a generic.
+- `../software-engineer-backend/references/state-machine.md`: entities with a status (in Rust,
+  prefer an enum per state and `match` over a transition table of strings).
+- `../software-engineer-backend/references/acid-principles.md`: transactions and isolation levels.
+- `../software-engineer-backend/references/parallel-change.md` and
+  `../software-engineer-backend/references/feature-flag.md`: shipping a breaking or unfinished
+  change safely.
+- `../software-tester-automation/references/tdd.md`: the red-green-refactor cycle.
 
 ## Quick-reference: choose your sub-domain
 
