@@ -3,7 +3,7 @@
 Contents: [Why this pairing](#why-this-pairing) · [Setup](#setup) · [Schema first](#schema-first) ·
 [Basic form](#basic-form) · [shadcn form components](#shadcn-form-components) ·
 [Dynamic & conditional fields](#dynamic--conditional-fields) · [Server errors](#server-errors) ·
-[Accessibility](#accessibility) · [Pitfalls](#pitfalls)
+[Accessibility](#accessibility) · [Pitfalls](#pitfalls) · [In Next.js](#in-nextjs)
 
 ## Why this pairing
 
@@ -227,3 +227,18 @@ component is fine; a schema built inline in the component body creates a new res
 
 **Validating only on the client.** Client validation is UX. The API must validate independently —
 anyone can post directly to it.
+
+## In Next.js
+
+Everything above applies inside a Client Component. Two things change:
+
+- **Start from `useActionState` and a Server Function** for a simple form (a few fields, validate
+  on submit): it works before JavaScript loads and needs no library. Reach for React Hook Form
+  when the form has field arrays, dependent fields or validation while typing, and call the Server
+  Function from `handleSubmit`.
+- **The schema is shared, the validation is not.** Put the Zod schema in a file without
+  `'use client'` or `'use server'`, import it in both the form and the action, and parse again in
+  the action: it is a public endpoint and can be called without the form. Map the action's
+  returned field errors back with `setError`.
+
+See `references/nextjs-data-mutations.md` ("Mutations", "Forms").

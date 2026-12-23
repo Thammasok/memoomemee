@@ -107,7 +107,11 @@ When Phase 2.5 applies, invoke `domain-contract-designer` with the Phase 2 outpu
 **Stack-routing rule** — orchestrator reads `implementation.skill` from each contract
 to route Phase 6 to the correct engineering skill. This plugin ships two:
 - `software-engineer-backend` → domains with `implementation.stack: node` / `typescript`
-- `web-developer` → a Vite + React SPA
+- `web-developer` → a React web app: a Vite SPA or a Next.js app
+
+Which library, version and command each of them uses comes from `docs/overview/tech-stack.md`
+(template and rules: `../orchestrator/refs/tech-stack.md`). It is written at Phase 2 and approved at that
+gate; Phase 6 does not start while a row a task needs is missing or still `proposed`.
 
 A contract that names another stack goes to the engineering skill installed for it. When
 there is none, or the project has fixed its stack (the project instructions file) and the
@@ -162,6 +166,7 @@ The orchestrator sets `{version}` at project start — every skill uses the same
 │   │   ├── nfr.md                             ← Phase 1   requirements-engineering
 │   │   ├── architecture.md                    ← Phase 2   solution-architecture
 │   │   ├── service-map.md                     ← Phase 2   solution-architecture
+│   │   ├── tech-stack.md                      ← Phase 2   what the project is built with; read by every engineering skill
 │   │   ├── adr/
 │   │   │   └── ADR-{NNN}-{title}.md           ← Phase 2   solution-architecture
 │   │   ├── test-strategy.md                   ← Phase 3   software-tester-design

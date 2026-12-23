@@ -15,7 +15,7 @@ This skill leans on rules each project defines for itself. Read them once at sta
 |---|---|---|
 | Test gate: what runs after each task and before review | `.claude/rules/test-gate.md` or the project instructions file (`CLAUDE.md` / `AGENTS.md`) | `refs/test-gate.md` |
 | Git: branch, commits, tags, who pushes and deploys | `.claude/rules/git.md` or the project instructions file | `refs/git-workflow.md` |
-| Commands for lint, type-check, tests, build, end-to-end | the project instructions file, README, package scripts | ask the owner once |
+| Tech stack: the technology for each concern, and the commands for lint, type-check, tests, build, end-to-end | `docs/overview/tech-stack.md` | create it from `refs/tech-stack.md`: fill it from the code and ask the owner to confirm once |
 
 A project rule wins over this skill and over the defaults. "The test-gate rule" and "the git rule"
 below mean the project's rule, or the default when there is none.

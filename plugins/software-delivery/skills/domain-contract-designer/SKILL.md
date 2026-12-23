@@ -142,7 +142,7 @@ domain to the correct engineering skill:
 | `implementation.stack` | Skill to invoke |
 |---|---|
 | `node` / `typescript` (server) | `software-engineer-backend` |
-| `node` / `typescript` (browser SPA) | `web-developer` |
+| `node` / `typescript` (web app: Vite SPA or Next.js) | `web-developer` |
 | any other stack | the engineering skill installed for that stack; when there is none, escalate to the owner |
 
 Check the project's stack decision (the project instructions file) before choosing. Do not emit a contract whose `implementation.stack` has

@@ -57,8 +57,11 @@ it. Full rule, budget, and worked examples → `references/code-comments.md`.
 ## 0. The project's stack comes first
 
 The sections below are general Node.js guidance with Express, NestJS, Prisma and Knex examples.
-Before using them, read the project instructions file (`CLAUDE.md` / `AGENTS.md`), the project's
-rules (`.claude/rules/`) and `package.json`. Where the project has fixed a choice (framework, data
+Before using them, read `docs/overview/tech-stack.md` (the project's record of its choices; rules
+in `../orchestrator/refs/tech-stack.md`), the project instructions file (`CLAUDE.md` /
+`AGENTS.md`), the project's rules (`.claude/rules/`) and `package.json`. When the project has no
+tech-stack file, fill one from the code before the first task, and when a task needs something it
+does not list, propose the row to the owner instead of picking silently. Where the project has fixed a choice (framework, data
 access, migrations, config, errors, auth, logging, test helpers), that choice is the source of
 truth and the generic section is only background: follow the layers, names and helpers the
 existing modules use rather than introducing the default from this skill. A request that needs a

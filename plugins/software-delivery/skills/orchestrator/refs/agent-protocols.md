@@ -10,7 +10,7 @@ a real skill when assigning:
 | Role | Skill to invoke |
 |---|---|
 | `software-engineer`, backend task (API, DB, ingestion, webhook) | `software-engineer-backend` |
-| `software-engineer`, UI task (React SPA) | `web-developer` |
+| `software-engineer`, UI task (React: Vite SPA or Next.js) | `web-developer` |
 | `software-engineer`, another stack | the engineering skill installed for that stack |
 | `software-tester`, writing test code | `software-tester-automation` |
 | `software-tester`, running tests + triaging defects | `software-tester-execution` |

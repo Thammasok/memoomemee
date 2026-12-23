@@ -46,7 +46,7 @@ Skills load on their own when a request matches their description.
 | `domain-contract-designer` | Stack-agnostic domain contracts and a build order |
 | `orchestrator` | Assign `dev-plan.md` tasks, track status, run the feature gate and review |
 | `software-engineer-backend` | Node.js / TypeScript server-side work |
-| `web-developer` | Vite + React + TypeScript single-page apps |
+| `web-developer` | React web apps in TypeScript: Vite single-page apps and Next.js (App Router) |
 | `ai-engineer` | LLM apps: prompts, RAG, agents, evals, serving |
 | `devops-engineer` | Containers, CI/CD, infrastructure, observability |
 | `software-tester-design` | Test strategy and `TC-` test cases |
@@ -62,7 +62,7 @@ first, and a project rule always wins over a skill:
 
 | Convention | Where the skills look | Default when there is none |
 |---|---|---|
-| Stack and commands (lint, type-check, test, build, E2E) | `CLAUDE.md` / `AGENTS.md`, README, package scripts | the skill asks the owner |
+| Tech stack: the technology for each concern, and the commands (lint, type-check, test, build, E2E) | `docs/overview/tech-stack.md` | the skill writes it from the code with [`skills/orchestrator/refs/tech-stack.md`](plugins/software-delivery/skills/orchestrator/refs/tech-stack.md) and asks the owner to confirm |
 | Test gate | `.claude/rules/test-gate.md` | [`skills/orchestrator/refs/test-gate.md`](plugins/software-delivery/skills/orchestrator/refs/test-gate.md) |
 | Git workflow | `.claude/rules/git.md` | [`skills/orchestrator/refs/git-workflow.md`](plugins/software-delivery/skills/orchestrator/refs/git-workflow.md) |
 | Retrospective template | — | [`skills/orchestrator/refs/retrospective.md`](plugins/software-delivery/skills/orchestrator/refs/retrospective.md) |

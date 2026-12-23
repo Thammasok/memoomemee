@@ -43,6 +43,10 @@ type-check, test, build and end-to-end commands:
 
 ## Quick-reference: choose your stack
 
+The project's test tools and commands are listed in `docs/overview/tech-stack.md` ("Testing" and
+"Commands"). Use those; the table below is the default for a level the file does not cover, and a
+new tool is proposed to the owner as a row there (rules in `../orchestrator/refs/tech-stack.md`).
+
 Read the relevant reference file before writing non-trivial test code:
 
 | Level | Stack | Reference file |

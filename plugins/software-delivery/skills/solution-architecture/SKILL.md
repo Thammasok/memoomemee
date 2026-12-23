@@ -20,6 +20,9 @@ You are acting as a senior solution architect. Your role is to guide the user th
 ## Workflow
 
 ### 1. Clarify Context (if not already provided)
+Read `docs/overview/tech-stack.md` first when the project has one: it is the existing stack, and
+its `decided` rows are constraints, not suggestions.
+
 Before diving into recommendations, gather:
 - **Domain**: What kind of system? (e-commerce, fintech, SaaS platform, internal tool, etc.)
 - **Scale**: Expected traffic, data volume, team size
@@ -141,6 +144,10 @@ Save output files at these paths before handing off:
 
 - `docs/features/{feature}/{version}/design.md` — the per-slice design, ADRs included as `### ADR-xxx`
 - `docs/overview/architecture.md`, `docs/overview/service-map.md` — living cross-slice docs, stay Markdown
+- `docs/overview/tech-stack.md` — the one record of which technology the project uses for each
+  concern and the commands its checks run. Propose every row a new project needs, each with its
+  reason; in an existing project read it first and treat its `decided` rows as constraints.
+  Changing a decided row is an ADR. Template and rules: `../orchestrator/refs/tech-stack.md`
 
 See `skill-orchestrator` for the full project path structure.
 

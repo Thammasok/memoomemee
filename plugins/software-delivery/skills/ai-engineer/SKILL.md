@@ -42,6 +42,13 @@ type-check, test, build and end-to-end commands:
 
 ---
 
+## The project's stack comes first
+
+Read `docs/overview/tech-stack.md` before choosing a provider, model, orchestration library,
+vector store or eval tool: where it has a row, that row is the choice. When a task needs one it
+does not list, propose the row with its reason and wait for the owner
+(rules in `../orchestrator/refs/tech-stack.md`).
+
 ## Operating principles
 
 1. **Capability first, cheapest mechanism that meets the bar.** The default order of

@@ -2,7 +2,7 @@
 
 Contents: [Choosing where state lives](#choosing-where-state-lives) · [Zustand vs RTK](#zustand-vs-redux-toolkit) ·
 [Zustand](#zustand) · [Redux Toolkit](#redux-toolkit) · [Context](#when-context-is-the-right-answer) ·
-[Anti-patterns](#anti-patterns)
+[Anti-patterns](#anti-patterns) · [In Next.js](#in-nextjs)
 
 ## Choosing where state lives
 
@@ -203,3 +203,19 @@ persist tokens or PII there — localStorage is readable by any script on the pa
 **Prop drilling five levels to avoid a store.** If a value crosses more than about three
 boundaries and isn't a URL concern, put it in a store or restructure with composition
 (`children`/slots) so the intermediate layers don't need to know about it.
+
+## In Next.js
+
+The list above gains a step at the top and a rule at the bottom:
+
+- **Can the server render it?** Data read in a Server Component is not client state at all. Do not
+  copy it into a store to pass it around; pass it as props, or read it again where it is needed
+  (the data layer deduplicates within a request).
+- **URL state comes before a store** for filters, tabs, sort order and pagination: the server
+  renders the right view on the first request and the link can be shared.
+- **Never create a store at module level.** On the server a module is shared by every request, so
+  a module-level store leaks one user's state to the next. Create the store inside a Client
+  Component provider (`useState(() => createStore())` or a ref) and read it through context.
+- A store's first client render must match the server HTML. State restored from `localStorage`
+  (Zustand `persist`) is applied after hydration; render the default first and guard what depends
+  on it, or it causes a hydration mismatch.

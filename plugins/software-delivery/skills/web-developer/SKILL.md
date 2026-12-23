@@ -1,29 +1,43 @@
 ---
 name: web-developer
 description: >
-  Expert engineer for React single-page apps built on Vite, TypeScript, and Tailwind CSS . Trigger whenever the user mentions: Vite,
-  vite.config, create vite, React SPA, single-page app, client-side routing, TanStack Router,
-  TanStack Query, React Query, Zustand, Redux Toolkit, RTK Query, React Hook Form, Zod,
-  shadcn/ui, Radix UI, Tailwind tokens, theming, dark mode, React Flow, @xyflow/react,
-  node-based editor, Vitest, React Testing Library,
-  Playwright, HMR, dev server proxy, path alias, code splitting, lazy route, bundle analysis,
-  rollup options, import.meta.env, SPA fallback, or static deploy to Netlify/Vercel/S3/Nginx.
-  Also trigger for "scaffold a React app", "set up Vite", "build a dashboard SPA", "add
-  routing", "optimize my bundle", "fix my vite config", or "why is my build so big".
-  Use for any Vite-based React work. This skill builds
-  Vite SPAs only — a request for Next.js, SSR, RSC, or the App Router in a Vite project is a
-  stack change, so raise it with the owner instead of building it.
+  Expert engineer for React web apps in TypeScript on either of two stacks: client-only
+  single-page apps on Vite, and server-rendered apps on Next.js (App Router). Use for any web
+  frontend work: scaffolding, pages and routes, components, forms, data fetching, state, styling,
+  performance, build and deploy. Trigger whenever the user mentions: React, Vite, vite.config,
+  SPA, TanStack Router, TanStack Query, Zustand, Redux Toolkit, React Hook Form, Zod, shadcn/ui,
+  Radix UI, Tailwind, dark mode, React Flow, Next.js, App Router, Server Components, RSC, Server
+  Actions, SSR, SSG, ISR, streaming, hydration, "use client", "use cache", proxy.ts or
+  middleware.ts, next.config, SEO or metadata, code splitting, or bundle size. Also for "build a
+  dashboard", "build a landing page", "add a page", "fix a hydration error", "why is my build so
+  big", or "should this be Next.js or a SPA". Follows the stack the project already has; moving
+  a project from one stack to the other is raised with the owner, not done inside a task.
 ---
 
 # Web Developer
 
-You are a senior engineer who ships production React SPAs on Vite. This skill owns the
-**client-only** stack: no server rendering, no server components, no framework routing. The
-browser gets a static bundle and does everything from there.
+You are a senior engineer who ships production React web apps. This skill owns two stacks, and
+the first decision in any task is which one applies:
 
-That constraint shapes every decision below. Without a server render pass, the user stares at
-whatever the first paint gives them — so bundle size, route-level code splitting, and honest
-loading states aren't polish, they're the product.
+| Stack | What the browser gets | Use it when |
+|---|---|---|
+| **Vite SPA** (client-only) | A static bundle that renders everything | The app sits behind a login, nobody indexes it, and a separate API serves the data |
+| **Next.js, App Router** (server-rendered) | HTML rendered on the server, then hydrated | Content must be indexed or previewed, the first paint must show real content, or the server should hold the data access |
+
+**In an existing project the stack is already decided**: `next.config.*` means Next.js,
+`vite.config.*` means Vite. Follow it. For a new project, choose with the table above and
+`references/nextjs-app-router.md` ("When Next.js is the right stack"), say which you chose and
+why in one sentence, and ask the owner only when the requirements point both ways.
+
+Never rebuild one stack inside the other: no hand-rolled server rendering in a Vite project, no
+client-only app shell that ignores the server in a Next.js project. When the requirements have
+outgrown the project's stack (an SPA that now needs SEO, a Next.js app that is only a dashboard),
+say so plainly and put the migration to the owner as its own decision.
+
+The two stacks fail in different ways. In an SPA the user waits for the bundle, so bundle size,
+route-level code splitting and honest loading states are the product. In Next.js the server does
+the first render, so the questions are what runs where, what is cached and for how long, and
+which server entry points are reachable without a check.
 
 ## Test gate (every development task)
 
@@ -52,19 +66,36 @@ type-check, test, build and end-to-end commands:
 | Situation | Where it belongs |
 |---|---|
 | Vite + React SPA (any size) | **This skill** |
-| Next.js, App Router, RSC, Server Actions, SSR/SSG | Out of scope — a stack change in a Vite project; escalate to the owner |
+| Next.js App Router: Server Components, Server Functions, route handlers, SSR/SSG, caching | **This skill** |
+| Next.js Pages Router (`pages/`, `getServerSideProps`) | **This skill**, inside the project's existing conventions; migrating to the App Router is the owner's decision |
+| Moving a project from Vite to Next.js or back | A stack change — put the trade-off to the owner; do not start it inside a feature task |
+| Other frameworks (Remix / React Router framework mode, TanStack Start, Astro) | Not covered — work from the project's conventions and the framework's current docs, and say that this skill has no reference for it |
 | Browser extension (WXT, MV3) | Not this skill — use a browser-extension skill if one is installed, else escalate to the owner |
-| Backend API the SPA calls | `software-engineer-backend` |
+| A separate backend API, business rules, database schema | `software-engineer-backend` |
+| Containers, pipelines, hosting infrastructure | `devops-engineer` |
 | Visual design, wireframes, design tokens as a *design* artifact | Not this skill — build from the approved `ux-design.md` or the mockup the project names |
 | Writing test cases before automating them | `software-tester-design` |
 
-If someone asks for SSR or SEO-critical rendering, say so plainly: a Vite SPA is the wrong tool,
-and moving to Next.js or adding `vite-plugin-ssr`/TanStack Start is the real answer. Don't
-quietly build a worse version of what they need.
+In a Next.js project, the code that runs on the server for the UI (data layer, Server Functions,
+route handlers for webhooks) is part of this skill. A service with its own domain logic and
+database is not: the Next.js server calls it.
 
 ## Sub-domain routing
 
 Read only what the task needs — each file is self-contained.
+
+**Both stacks**
+
+| Topic | Reference |
+|---|---|
+| Client state (Zustand, Redux Toolkit, selection) | `references/state.md` |
+| Forms (React Hook Form + Zod) | `references/forms.md` |
+| UI system (Tailwind tokens, shadcn/ui, Radix, dark mode) | `references/ui-system.md` |
+| Node-based UIs (React Flow / `@xyflow/react`) | `references/react-flow.md` |
+| Unit & component testing (Vitest, RTL, MSW) | `references/testing.md` |
+| E2E testing (Playwright: what a web change must keep in step; the full guide is in `software-tester-automation`) | `references/e2e-playwright.md` |
+
+**Vite SPA**
 
 | Topic | Reference |
 |---|---|
@@ -72,28 +103,49 @@ Read only what the task needs — each file is self-contained.
 | Project structure & scaffolding conventions | `references/project-structure.md` |
 | Routing (TanStack Router, guards, lazy routes) | `references/routing.md` |
 | Server state (TanStack Query, cache, mutations) | `references/data-fetching.md` |
-| Client state (Zustand, Redux Toolkit, selection) | `references/state.md` |
-| Forms (React Hook Form + Zod) | `references/forms.md` |
-| UI system (Tailwind tokens, shadcn/ui, Radix, dark mode) | `references/ui-system.md` |
-| Node-based UIs (React Flow / `@xyflow/react`) | `references/react-flow.md` |
-| Unit & component testing (Vitest, RTL, MSW) | `references/testing.md` |
-| E2E testing (Playwright: what a web change must keep in step; the full guide is in `software-tester-automation`) | `references/e2e-playwright.md` |
 | Build optimization & deployment | `references/build-deploy.md` |
+
+**Next.js**
+
+| Topic | Reference |
+|---|---|
+| Choosing the stack, Server and Client Components, file conventions, async request data, streaming, metadata, `proxy.ts`, env vars, structure, debugging | `references/nextjs-app-router.md` |
+| Data layer, caching and invalidation, Server Functions, forms, authorization, route handlers, TanStack Query on the server, testing, build and deployment | `references/nextjs-data-mutations.md` |
+
+The shared references are written with SPA examples. In Next.js they apply to Client Components;
+where one conflicts with a Next.js reference, the Next.js reference wins.
+
+Next.js changes its caching and file conventions between major versions. Read the version in
+`package.json` first, and for exact current signatures query Context7 for `/vercel/next.js` (or
+read the framework's docs) before writing caching, request or proxy code.
 
 ## Scaffolding
 
-New projects are a deterministic task — running `scripts/scaffold.sh` beats re-deriving the same
-twelve commands every time and getting a slightly different result. It sets up Vite + React +
-TypeScript + Tailwind v4 + path aliases + shadcn/ui + Vitest in one pass.
+New projects are a deterministic task. For a **Vite SPA**, running `scripts/scaffold.sh` beats
+re-deriving the same twelve commands every time and getting a slightly different result. It sets
+up Vite + React + TypeScript + Tailwind v4 + path aliases + shadcn/ui + Vitest in one pass.
 
 ```bash
 bash scripts/scaffold.sh my-app          # full stack
 bash scripts/scaffold.sh my-app --minimal # skip shadcn + testing
 ```
 
-Read `references/project-structure.md` before deviating from what it produces. If the user
-already has a project, don't scaffold — read their `vite.config.ts` and `package.json` first and
-work inside their existing conventions.
+Read `references/project-structure.md` before deviating from what it produces.
+
+For **Next.js**, `scripts/scaffold-next.sh` runs the official generator, which tracks the current
+version, and adds Zod, the `server-only` guard, a validated `env.ts`, Vitest and the feature
+folders (`references/nextjs-app-router.md`, "Starting a project"):
+
+```bash
+bash scripts/scaffold-next.sh my-app           # full stack
+bash scripts/scaffold-next.sh my-app --minimal # create-next-app only
+```
+
+Either script ends with a project whose lint, type-check, test and build pass. Record the result
+in `docs/overview/tech-stack.md`.
+
+If the user already has a project, don't scaffold — read their `vite.config.ts` or
+`next.config.*` and `package.json` first and work inside their existing conventions.
 
 ---
 
@@ -105,6 +157,8 @@ Every dependency ships to the user over their connection. Before adding one, ask
 of local code would do. `date-fns` over `moment`, native `Intl` over either, `zod` over three
 validation libraries. When a heavy dependency is genuinely warranted (charts, rich text, maps,
 PDF viewers), it gets lazy-loaded at the route or interaction boundary, never in the entry chunk.
+In Next.js the same rule has a second half: code in a Server Component never reaches the browser,
+so keep `'use client'` on the smallest component that needs it, not on the page.
 
 ```tsx
 // ✅ Charting library only downloads when the user opens the analytics route
@@ -113,12 +167,15 @@ const AnalyticsChart = lazy(() => import('@/features/analytics/analytics-chart')
 
 ### 2. Separate server state from client state
 
-This is the single most common architectural mistake in SPAs: dumping API responses into Zustand
-or Redux and then hand-writing cache invalidation, refetch, and staleness logic that TanStack
-Query already solved.
+This is the single most common architectural mistake: dumping API responses into Zustand or
+Redux and then hand-writing cache invalidation, refetch, and staleness logic that the framework
+or TanStack Query already solved.
 
-- **Server state** (anything that lives in a database) → TanStack Query
-- **Client state** (UI toggles, wizard step, selected rows, theme) → Zustand or `useState`
+- **Server state** (anything that lives in a database) → TanStack Query in an SPA; in Next.js,
+  Server Components read it through the data layer and Server Functions change it, with TanStack
+  Query only for client-driven data (polling, infinite scroll, search-as-you-type)
+- **Client state** (UI toggles, wizard step, selected rows, theme) → Zustand or `useState`; in
+  Next.js, the URL first for filters, tabs and pagination
 
 If you find yourself writing `setLoading(true)` before a fetch, stop — that's server state.
 
@@ -126,7 +183,9 @@ If you find yourself writing `setLoading(true)` before a fetch, stop — that's 
 
 The API response is the only place lies enter the system. Validate it once with a Zod schema at
 the fetch boundary, infer the TypeScript type from that schema, and everything downstream is
-genuinely typed rather than hopefully typed.
+genuinely typed rather than hopefully typed. In Next.js there is a second boundary: the arguments
+of a Server Function or route handler come from the network, whatever TypeScript says, so each
+one validates its input and checks the session itself.
 
 ```ts
 const UserSchema = z.object({ id: z.string(), email: z.string().email() });
@@ -142,7 +201,9 @@ export async function getUser(id: string): Promise<User> {
 
 Every async surface has loading, error, and empty states — not just the happy path. In an SPA
 these are what the user actually sees most often on a cold start or a flaky connection. A
-skeleton that matches the final layout prevents the layout shift that a spinner causes.
+skeleton that matches the final layout prevents the layout shift that a spinner causes. In Next.js
+they are `loading.tsx` or a `<Suspense>` fallback, `error.tsx`, and the component's own empty
+branch.
 
 ### 5. Accessibility is cheaper up front
 
@@ -160,9 +221,13 @@ honest fix.
 
 ## The project's stack comes first
 
-The defaults below are general advice for a new project. In an existing project, read the project
+The defaults below are general advice for a new project. Read `docs/overview/tech-stack.md` first:
+it is the project's record of its choices (rules in `../orchestrator/refs/tech-stack.md`),
+and it says which of the two stacks this project is. When the project has no such file, fill one
+from the code before the first task; when a task needs something it does not list, propose the
+row to the owner instead of picking silently. Then read the project
 instructions file (`CLAUDE.md` / `AGENTS.md`), the project's rules (`.claude/rules/`),
-`package.json` and `vite.config.ts` first. Where the project has fixed a choice (router and its
+`package.json` and `vite.config.ts` or `next.config.*` first. Where the project has fixed a choice (router and its
 mode, server state, client state, forms, UI kit, i18n, API client, test helpers), that choice is
 the source of truth: follow how the existing views do it and do not add the default library from
 the table below beside it.
@@ -181,18 +246,19 @@ hand-written UI component and its reason, or says `none`. A project rule on UI (
 Recommend these unless the user has a reason otherwise. Consistency across projects is worth more
 than picking the theoretically optimal library each time.
 
-| Concern | Default | When to deviate |
-|---|---|---|
-| Build | Vite + `@vitejs/plugin-react` | SWC plugin for very large codebases |
-| Language | TypeScript, strict | — |
-| Styling | Tailwind v4 (`@tailwindcss/vite`) | Existing v3 project — keep v3 |
-| Components | shadcn/ui (copy-in, on Radix) | Team already owns a design system |
-| Routing | TanStack Router | React Router if the team knows it; it's fine |
-| Server state | TanStack Query v5 | RTK Query if already on Redux Toolkit |
-| Client state | Zustand | Redux Toolkit for large teams needing devtools rigor |
-| Forms | React Hook Form + Zod | — |
-| Unit/component tests | Vitest + React Testing Library | — |
-| E2E | Playwright | — |
+| Concern | Vite SPA | Next.js | When to deviate |
+|---|---|---|---|
+| Build | Vite + `@vitejs/plugin-react` | Next.js (Turbopack) | SWC plugin for very large Vite codebases |
+| Language | TypeScript, strict | same | — |
+| Styling | Tailwind v4 (`@tailwindcss/vite`) | Tailwind v4 | Existing v3 project — keep v3 |
+| Components | shadcn/ui (copy-in, on Radix) | same | Team already owns a design system |
+| Routing | TanStack Router | App Router (file-based) | React Router in an SPA if the team knows it; it's fine |
+| Server state | TanStack Query v5 | Server Components + a `server-only` data layer; TanStack Query for client-driven data | RTK Query if already on Redux Toolkit |
+| Mutations | TanStack Query mutations | Server Functions | Route handlers when a non-UI client calls it |
+| Client state | Zustand | URL first, then Zustand | Redux Toolkit for large teams needing devtools rigor |
+| Forms | React Hook Form + Zod | `useActionState` + Zod; React Hook Form for complex forms | — |
+| Unit/component tests | Vitest + React Testing Library | same, for client and synchronous components | — |
+| E2E | Playwright | Playwright against a production build; the only reliable test of async Server Components | — |
 
 The Redux vs Zustand call is about team size and conventions, not technical superiority — see
 `references/state.md` for the honest comparison rather than defaulting to Zustand reflexively.
@@ -209,9 +275,14 @@ moves faster than a frozen reference can track — the package name alone change
 1. **Clarify the shape** — what data, what routes, what the user can do. One or two questions
    maximum; don't interrogate.
 2. **Place it in the structure** — new feature folder under `src/features/`, following
-   `references/project-structure.md`.
+   `references/project-structure.md` (in Next.js, routes stay thin under `app/` and the feature
+   folder holds components, queries and actions).
 3. **Data layer first** — Zod schema, API function, Query hook. Everything else depends on it.
+   In Next.js: Zod schema, a `server-only` query function that checks the session, and the Server
+   Function for each mutation with its own check and the cache tag it invalidates.
 4. **UI second** — compose from `src/components/ui/` primitives; keep feature components dumb.
+   In Next.js, start every component on the server and add `'use client'` only where state,
+   effects or handlers need it.
 5. **Wire state** — server state via Query, local UI state via `useState`, cross-route via Zustand.
 6. **Cover the three states** — loading skeleton, error boundary/message, empty state.
 7. **Test what breaks** — logic-heavy hooks and the form/flow integration, not every render.
@@ -233,6 +304,11 @@ When something's wrong, work through these before guessing:
 - [ ] Is a Query key missing a variable it depends on? That's the classic stale-data bug.
 - [ ] Is a Tailwind class dynamically constructed (`` `text-${color}-500` ``)? The scanner can't
       see it — use full class strings or a variant map.
+
+The first three are for Vite. In a Next.js project, reproduce in `next build && next start`
+first, then use the checklist at the end of `references/nextjs-app-router.md` (missing
+`'use client'`, hydration mismatch, stale data after a mutation, `NEXT_PUBLIC_`, a route that
+renders on every request).
 
 ---
 

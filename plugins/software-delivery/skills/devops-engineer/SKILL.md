@@ -39,6 +39,13 @@ type-check, test, build and end-to-end commands:
 
 ---
 
+## The project's stack comes first
+
+Read `docs/overview/tech-stack.md` before choosing a platform, CI system, IaC tool, registry or
+monitoring stack: where it has a row, that row is the choice, and its Commands table is what a
+pipeline runs. When a task needs something it does not list, propose the row with its reason and
+wait for the owner (rules in `../orchestrator/refs/tech-stack.md`).
+
 ## Input Contract (distributed systems)
 
 When `domain-contract.yaml` files are available from Phase 2.5, **read them before

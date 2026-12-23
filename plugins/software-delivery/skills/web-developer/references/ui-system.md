@@ -2,7 +2,7 @@
 
 Contents: [Tailwind v4 setup](#tailwind-v4-setup) · [Design tokens](#design-tokens) ·
 [Dark mode](#dark-mode) · [cn() and variants](#cn-and-variants) · [shadcn/ui](#shadcnui) ·
-[Radix directly](#using-radix-directly) · [Accessibility](#accessibility) · [Pitfalls](#pitfalls)
+[Radix directly](#using-radix-directly) · [Accessibility](#accessibility) · [Pitfalls](#pitfalls) · [In Next.js](#in-nextjs)
 
 ## Tailwind v4 setup
 
@@ -237,3 +237,21 @@ recreates the CSS-file indirection Tailwind exists to avoid, and it doesn't comp
 **`space-y-*` on a flex container.** Use `gap-*`; `space-*` fights flex/grid and breaks on wrap.
 
 **Overriding a shadcn component from outside instead of editing it.** You own the file. Edit it.
+
+## In Next.js
+
+- **Tailwind is wired by `create-next-app --tailwind`, not by the Vite plugin shown above.** How
+  depends on the Next.js version: a Turbopack loader (`@tailwindcss/turbopack` in
+  `next.config.ts`) in current projects, the PostCSS plugin (`@tailwindcss/postcss` in
+  `postcss.config.mjs`) in earlier ones. Keep what the project has. The CSS (`@import`, `@theme`,
+  tokens) is the same.
+- **shadcn/ui components that use state or Radix are Client Components** and already carry
+  `'use client'`. Import them into Server Components freely; the boundary is the component, not
+  the page.
+- **Dark mode without a flash:** the theme has to be known before the first paint. Use
+  `next-themes` (it injects a small script and needs `suppressHydrationWarning` on `<html>`), or
+  keep the theme in a cookie and set the class on the server.
+- **Fonts and images:** `next/font` (self-hosted, no layout shift) and `next/image` (set `sizes`;
+  `priority` on the largest image above the fold) replace hand-written `<link>` and `<img>`.
+- **Route announcements:** the App Router announces navigation to screen readers itself. Still
+  give every page one `<h1>` and a distinct `<title>` through `metadata`.

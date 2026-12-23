@@ -2,7 +2,7 @@
 
 Contents: [What to test](#what-to-test) · [Vitest setup](#vitest-setup) · [Component tests](#component-tests) ·
 [Testing Query & stores](#testing-query-and-stores) · [Mocking the network](#mocking-the-network-with-msw) ·
-[Playwright](#playwright-e2e) · [Pitfalls](#pitfalls)
+[Playwright](#playwright-e2e) · [Pitfalls](#pitfalls) · [In Next.js](#in-nextjs)
 
 ## What to test
 
@@ -209,3 +209,21 @@ a condition.
 
 **Snapshot tests of large trees.** They fail constantly for cosmetic reasons and get regenerated
 without review, which means they assert nothing. Small, targeted snapshots only.
+
+## In Next.js
+
+- Client Components and synchronous Server Components test exactly as above.
+- **`async` Server Components are not rendered by Vitest or React Testing Library.** Test the
+  functions they call (the data layer, the schema) as plain functions, and the rendered page with
+  Playwright.
+- **Server Functions are plain async functions**: call them with a `FormData`, mock the session
+  and the database boundary, and assert the returned state. Mock `next/cache` (`updateTag`,
+  `revalidateTag`), `next/headers` and `next/navigation` (`redirect` throws by design).
+- `import 'server-only'` throws outside the Next.js server. Alias it to an empty module in
+  `vitest.config.ts` (the scaffold script does).
+- **Run Playwright against `next build && next start`**, not the dev server, which does not cache
+  or prerender. Caching, streaming, `proxy.ts` redirects and metadata are only testable there.
+- MSW intercepts browser requests only. A request made by the Next.js server needs a fake backend
+  the server can reach, or a seam in the data layer.
+
+See `references/nextjs-data-mutations.md` ("Testing").
