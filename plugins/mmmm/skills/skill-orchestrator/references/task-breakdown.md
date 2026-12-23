@@ -26,6 +26,9 @@ The type decides the `agent:` of the task and what "done" means for it. Write th
 | `ai` | Prompts, retrieval, agent loops, the eval harness | `ai-engineer` | The eval meets the threshold in `design.md` |
 | `test` | The end-to-end specs and the report (one task, the last) | `software-tester-automation` | The full suite is green on `HEAD` |
 
+`software-engineer-backend` in this table stands for the project's backend skill: on a Rust backend
+(`implementation.stack: rust`) write `rust-backend-engineer` instead.
+
 When a domain contract names another skill in `implementation.skill`, that skill is the
 `agent:` of the domain's tasks. Library and tool names are not chosen here: a task names
 technologies from `docs/overview/tech-stack.md` only.

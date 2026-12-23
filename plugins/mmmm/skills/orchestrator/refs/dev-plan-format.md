@@ -83,7 +83,8 @@ unit:
   (`#t-001--short-title`) is the link target. No HTML anchors.
 - One field per line, `- key: value`, inside the fenced `yaml` block.
 - **`agent:` is the name of an installed skill**, exactly as its folder is named:
-  `software-engineer-backend`, `web-developer`, `ai-engineer`, `devops-engineer`,
+  `software-engineer-backend`, `rust-backend-engineer`, `web-developer`, `ai-engineer`,
+  `devops-engineer`,
   `software-tester-design`, `software-tester-automation`, or the engineering skill the project
   has installed for another stack. Not a role label, and never two skills in one task.
 - `depends_on:` lists task ids. A dependency is satisfied when that task is in `review` or `done`.

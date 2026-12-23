@@ -12,6 +12,7 @@ description: >
   to "build an API", "design a schema", "add authentication", "optimize a query", "secure
   an endpoint", "write a service", "fix a backend bug", or "check/review/audit the backend
   against 12-factor". Always trigger for any server-side engineering, or database task — even without the words "backend engineer".
+  A Rust backend (a `Cargo.toml`, Axum, Actix-web, SQLx, Tokio) belongs to rust-backend-engineer instead.
 ---
 
 # Software Engineer — Backend

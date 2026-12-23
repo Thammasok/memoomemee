@@ -143,6 +143,7 @@ domain to the correct engineering skill:
 |---|---|
 | `node` / `typescript` (server) | `software-engineer-backend` |
 | `node` / `typescript` (web app: Vite SPA, Next.js, React Router / Remix, TanStack Start or Astro) | `web-developer` |
+| `rust` (server) | `rust-backend-engineer` |
 | any other stack | the engineering skill installed for that stack; when there is none, escalate to the owner |
 
 Check the project's stack decision (the project instructions file) before choosing. Do not emit a contract whose `implementation.stack` has

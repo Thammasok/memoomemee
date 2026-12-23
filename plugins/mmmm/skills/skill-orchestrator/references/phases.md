@@ -268,7 +268,8 @@ order when there is one.
 **Objective:** Build every task of the approved plan, test-first.
 
 **Who runs it:** `orchestrator` (its pipeline loop), which assigns each task to the skill in its
-`agent:` line: `web-developer`, `software-engineer-backend`, `ai-engineer`, `devops-engineer`, or
+`agent:` line: `web-developer`, `software-engineer-backend`, `rust-backend-engineer`, `ai-engineer`,
+`devops-engineer`, or
 the engineering skill installed for another stack. Each skill follows its own instructions and
 the project's `docs/overview/tech-stack.md`; no library or pattern is prescribed here.
 

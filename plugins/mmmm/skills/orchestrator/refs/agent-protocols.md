@@ -10,7 +10,7 @@ handed to a separate tester between `doing` and `review`.
 
 | `agent:` in the plan | Brief to use |
 |---|---|
-| `software-engineer-backend`, `web-developer`, `ai-engineer`, `devops-engineer`, or another installed engineering skill | Engineering task |
+| `software-engineer-backend`, `rust-backend-engineer`, `web-developer`, `ai-engineer`, `devops-engineer`, or another installed engineering skill | Engineering task |
 | `software-tester-design` | Test design task |
 | `software-tester-automation` (the plan's last task) | Automate-tests task |
 
@@ -22,7 +22,7 @@ write the skill name into the task's `agent:` line:
 
 | Role label | Skill |
 |---|---|
-| `software-engineer`, backend task (API, DB, ingestion, webhook) | `software-engineer-backend` |
+| `software-engineer`, backend task (API, DB, ingestion, webhook) | `software-engineer-backend`; `rust-backend-engineer` when the backend is Rust |
 | `software-engineer`, UI task (React: Vite SPA, Next.js, React Router / Remix, TanStack Start or Astro) | `web-developer` |
 | `software-engineer`, another stack | the engineering skill installed for that stack |
 | `software-tester`, writing test code | `software-tester-automation` |
