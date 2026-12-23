@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="mmmm.svg" alt="mmmm, the memoomemee mascot: a smiling green blossom" width="128" height="128">
+  <img src="docs/assets/mmmm.svg" alt="mmmm, the memoomemee mascot: a smiling green blossom" width="128" height="128">
 </p>
 
 <h1 align="center">memoomemee</h1>
@@ -50,9 +50,9 @@ Each step is explained in [The workflow in depth](#the-workflow-in-depth).
 | Step | You say | The agent does | You decide | Left in the project |
 |---|---|---|---|---|
 | 1. `discovery` (optional) | "I have an idea for X, help me think it through" | Asks one question at a time about the problem, the people, the business conditions and the scope; challenges what does not hold | go, park or drop | `docs/discovery/<idea>.md` |
-| 2. `planning` | "Plan the X feature" | Checks the brief if there is one, then writes requirements, system design, UX/UI design and the dev plan, one phase at a time | approve each artifact, or ask for changes | `docs/features/<feature>/v<version>/` with `requirements.md`, `design.md`, `ux-design.md`, `dev-plan.md` |
-| 3. `develop` | "Start development" | Assigns each ready task to an engineering skill, builds it test-first, runs its task gate, moves it to `review` and takes the next one | nothing, unless a task is blocked | code, tests, task status in `dev-plan.md` |
-| 4. `review` | "Run the feature gate" | Runs the full suite once, writes the retrospective and the gate report, then stops | `approve`, or `reject T-003: <notes>` | `test-report.md`, `retrospective.md`, a release when the last task is approved |
+| 2. `planning` | "Plan the X feature" | Checks the brief if there is one, then writes requirements, system design, UX/UI design and the dev plan, one phase at a time | approve each artifact, or ask for changes | `docs/features/<feature>/v<version>/` with `requirements.md`, `design.md`, `ux-design.md`, `dev-plan.md`; the feature's row in `docs/todo.md` |
+| 3. `develop` | "Start development" | Assigns each ready task to an engineering skill, builds it test-first, runs its task gate, moves it to `review` and takes the next one | nothing, unless a task is blocked | code, tests, `test-cases.md`, `test-report.md`, task status in `dev-plan.md` |
+| 4. `review` | "Run the feature gate" | Runs the full suite once, writes the retrospective and the gate report, then stops | `approve`, or `reject T-003: <notes>` | `retrospective.md`, the gate report, a release when the last task is approved |
 | 5. `improve` | "What is pending from the retrospectives?" | Lists the proposed actions, applies the ones you accept | `accept <ID>` or `reject <ID>: <reason>` | changed rules and documents, `docs/overview/retrospectives.md` |
 
 ### How to call a step
@@ -101,9 +101,12 @@ You    accept SPLIT-R1, reject SPLIT-R2: too costly for now
 - **Not sure where a feature stands?** Ask "where are we on X and what comes next".
 - **During development** you can say `status`, `pause`, `resume`, `show T-003` or
   `unblock T-003` at any time.
+- **Approved is a field, not a feeling.** Each artifact says `status: draft` until you approve it,
+  then `status: approved`. Development starts only from an approved plan.
 - **A change to an approved plan** is a new version folder (`v1.1`), not an edit.
 - **A larger system** (several services or teams): ask to "run the full process", which uses one
-  specialist skill per phase instead of `solution-planner`.
+  specialist skill per phase instead of `solution-planner`, and ends planning with the same
+  `dev-plan.md`.
 - **Small fixes need no plan.** Ask the engineering skill directly; the full test suite is its
   gate.
 
@@ -128,12 +131,12 @@ The specialists:
 
 | Skill | Use it to |
 |---|---|
-| `skill-orchestrator` | Run the whole pipeline for a larger system, one specialist skill per phase, with a human gate after each |
+| `skill-orchestrator` | Run the whole pipeline for a larger system: one specialist skill per planning phase with the owner's gate after each, then the same development and review |
 | `solution-planner` | Requirements → system design → UX design → dev plan with TDD test cases |
 | `requirements-engineering` | Elicit, specify and validate requirements; story mapping |
 | `solution-architecture` | System design, ADRs, capacity against measured limits |
 | `domain-contract-designer` | Stack-agnostic domain contracts and a build order |
-| `orchestrator` | Assign `dev-plan.md` tasks, track status, run the feature gate and review |
+| `orchestrator` | Assign `dev-plan.md` tasks, track status, run the feature gate, release |
 | `software-engineer-backend` | Node.js / TypeScript server-side work |
 | `web-developer` | React web apps in TypeScript: Vite SPAs, Next.js (App and Pages Router), React Router / Remix, TanStack Start, Astro islands |
 | `ai-engineer` | LLM apps: prompts, RAG, agents, evals, serving |
@@ -179,7 +182,9 @@ Development turns an approved `dev-plan.md` into working, tested code, one task 
 **What a task is.** Each task in `dev-plan.md` has an id (`T-003`), the skill that builds it, the
 tasks it depends on, its acceptance criteria, and the test cases to write first. Its state is one
 `status:` line in the plan, so the plan itself is the record of progress: there is no separate
-tracker, and any session or agent can pick up where the last one stopped.
+tracker, and any session or agent can pick up where the last one stopped. Tasks are built one at
+a time, each in a subagent when the agent has them, so a long feature does not have to fit in
+one session.
 
 ![Task lifecycle: backlog, doing, test, review, done; a task that is stuck goes to blocked until the owner unblocks it, and a rejected task returns to doing](docs/diagrams/task-lifecycle.svg)
 
@@ -264,7 +269,8 @@ task is in `review`, and belongs to the review state. A project can replace the 
 its own rule (see "What the skills expect from a project").
 
 **What you can say during development:** `status`, `pause`, `resume`, `show T-003`,
-`unblock T-003`, `reassign T-003 to web-developer`.
+`unblock T-003`, `reassign T-003 to web-developer`. At the feature gate: `approve` (every task),
+`approve T-003`, or `reject T-003: <notes>`.
 
 ### Retrospective loop
 
@@ -283,8 +289,11 @@ every third feature gate, a process review looks across features and adds new pe
 For a system with several domains or teams, ask to "run the full process". `skill-orchestrator`
 then runs the same states with one specialist skill per phase in place of `solution-planner`:
 `requirements-engineering`, `solution-architecture`, `domain-contract-designer` (only when two or
-more domains talk across a network boundary), `software-tester-design`, and so on. Every phase
-still ends with an artifact and a gate the owner approves, and review is still once per feature.
+more domains talk across a network boundary), `software-tester-design`, and so on. Every planning
+phase still ends with an artifact and a gate the owner approves. Planning ends with the same
+`dev-plan.md` the ordinary route writes, so development and review are unchanged: `orchestrator`
+runs the tasks, and the owner reviews once per feature. The state of the pipeline is kept in
+`pipeline.md` beside the plan, so "resume the pipeline" works in a new session.
 
 ![Software delivery workflow: requirements, system design, optional domain contracts, test design, task plan, engineering, test automation, test execution, then the owner's feature gate](docs/diagrams/delivery-workflow.svg)
 
@@ -303,10 +312,17 @@ first, and a project rule always wins over a skill:
 | Tech stack: the technology for each concern, and the commands (lint, type-check, test, build, E2E) | `docs/overview/tech-stack.md` | the skill writes it from the code with [`skills/orchestrator/refs/tech-stack.md`](plugins/mmmm/skills/orchestrator/refs/tech-stack.md) and asks the owner to confirm |
 | Test gate | `.claude/rules/test-gate.md` | [`skills/orchestrator/refs/test-gate.md`](plugins/mmmm/skills/orchestrator/refs/test-gate.md) |
 | Git workflow | `.claude/rules/git.md` | [`skills/orchestrator/refs/git-workflow.md`](plugins/mmmm/skills/orchestrator/refs/git-workflow.md) |
-| Retrospective template | — | [`skills/orchestrator/refs/retrospective.md`](plugins/mmmm/skills/orchestrator/refs/retrospective.md) |
+| Retrospective template, and the open list `docs/overview/retrospectives.md` | — | [`skills/orchestrator/refs/retrospective.md`](plugins/mmmm/skills/orchestrator/refs/retrospective.md) |
+| The dev plan, the index `docs/todo.md`, and the `status:` values | — | [`skills/orchestrator/refs/dev-plan-format.md`](plugins/mmmm/skills/orchestrator/refs/dev-plan-format.md) |
+
+**Approved means `status: approved`.** Every planning artifact is written with `status: draft` in
+its front matter, and the skill changes it to `approved` only when the owner says so. `develop`
+and `orchestrator` start from a plan with that value and no other.
 
 To make the gate concrete for a project, copy the two defaults into its `.claude/rules/` and fill
-in the project's commands.
+in the project's commands. Codex and opencode do not load that folder by themselves: the skills
+open it when they need a rule, and a project that uses only those agents can put the same rules
+in its instructions file (`AGENTS.md`) instead.
 
 Installed skills are read-only in a project. `process-improver` therefore applies an accepted
 action as a project rule that overrides the skill, and lists it as worth proposing here.
@@ -330,7 +346,7 @@ resume, or move to another agent.
 | Format, limits, file references, portability, eval coverage | `node scripts/validate.mjs` | no |
 | Claude Code's own manifest and frontmatter checks | `claude plugin validate ./plugins/mmmm --strict` | no |
 | The right skill loads for a request, per agent | `node evals/run-triggers.mjs --agent claude` (or `opencode`, `codex`) | yes |
-| A skill makes the answer better than no skill | `claude plugin eval ./plugins/mmmm` | yes |
+| A skill makes the answer better than no skill, and the workflow's gate rules hold | `claude plugin eval ./plugins/mmmm` | yes |
 
 The first check runs in CI on every push. The evals are run by hand before a release and after
 any change to a `description`; see [`evals/README.md`](evals/README.md).
@@ -342,13 +358,13 @@ any change to a `description`; see [`evals/README.md`](evals/README.md).
 plugins/mmmm/
   .claude-plugin/plugin.json           the plugin manifest (icon.png beside it is the plugin icon)
   skills/<name>/SKILL.md               one folder per skill, with its references and scripts
-  evals/<case>/                        output-quality cases for `claude plugin eval`
+  evals/<case>/                        output-quality and workflow cases for `claude plugin eval`
 evals/
   triggers.json                        which skill each request should load
   run-triggers.mjs                     runs those requests in Claude Code, opencode or Codex
 scripts/validate.mjs                   static checks, no dependencies
 docs/diagrams/                         workflow diagrams: source (.json), image (.svg), interactive (.html)
-mmmm.svg, mmmm.png                     the mascot
+docs/assets/                           the mascot (mmmm.svg, mmmm.png)
 ```
 
 ## License

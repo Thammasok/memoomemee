@@ -7,7 +7,7 @@ The engineer reads these tests first and writes code to make them pass (TDD).
 
 ## Test Layers
 
-Every `software-engineer` task must have test cases across the relevant layers:
+Every engineering task must have test cases across the relevant layers:
 
 | Layer | What It Tests | When Required |
 |---|---|---|

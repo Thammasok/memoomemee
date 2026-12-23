@@ -53,7 +53,7 @@ Before starting execution, confirm these are available:
 |---|---|---|
 | TC-xxx suite | `software-tester-design` (Phase 3) | Required |
 | Automated test results (pass/fail per TC) | `software-tester-automation` (Phase 7) | Required |
-| `contracts/domain-*.yaml` | `domain-contract-designer` (Phase 2.5) | Required for distributed systems |
+| `docs/contracts/domain-*.yaml` | `domain-contract-designer` (Phase 2.5) | Required for distributed systems |
 | Build / deployment reference | `devops-engineer` | Recommended |
 | ADRs | `solution-architecture` | Recommended |
 
@@ -282,7 +282,7 @@ Receive: TC-xxx suite as the execution checklist and expected-result reference.
 Any TC without a result is unexecuted and must be tracked.
 
 ### ← domain-contract-designer (upstream — distributed systems)
-Receive: `contracts/domain-*.yaml` for SLA comparison and contract violation detection.
+Receive: `docs/contracts/domain-*.yaml` for SLA comparison and contract violation detection.
 A failing test that violates a contract field is automatically P1.
 
 ### → software-engineer-backend / web-developer (defect routing)

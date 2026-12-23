@@ -34,6 +34,7 @@ Rules:
 ```markdown
 ---
 feature: <feature> v<version>
+tag: <FEAT>            # the prefix of this feature's action ids
 date: YYYY-MM-DD
 head: <sha the retrospective was written at>
 status: proposed        # proposed -> decided (when the owner has answered every action)
@@ -82,3 +83,50 @@ Each line: what the receiving role should do differently, and the evidence.
 2. <one line: decision wanted>
 3. <one line: risk carried forward>
 ```
+
+---
+
+# The open list: `docs/overview/retrospectives.md`
+
+One file for the whole project, kept short because every feature gate reads it. The feature
+gate creates it from this template when the project has none, and adds one row per proposed
+action. `process-improver` is the only skill that moves a row out of "Open".
+
+```markdown
+---
+title: Retrospective actions
+updated: YYYY-MM-DD
+---
+
+# Retrospective actions
+
+## Open
+
+Status: `pending` (waiting for the owner) · `accepted` (the owner said yes; not applied yet).
+
+| Id | Action | Target file | From | Status |
+|---|---|---|---|---|
+| SPLIT-R1 | <one line> | <file> | [split-bill v1.0](../features/split-bill/v1.0/retrospective.md) | pending |
+
+## To verify
+
+Applied actions that no later feature has proved yet. The next retrospective answers each one.
+
+| Id | Verify by | Applied in |
+|---|---|---|
+| SPLIT-R1 | <yes/no check> | <sha> |
+
+## Recurring themes
+
+Written by the process review. A cause seen in two or more features.
+
+| Cause | Features | Evidence | Cause-level fix |
+|---|---|---|---|
+```
+
+Closed actions live in `docs/overview/retrospectives-archive.md`, one table with the same first
+four columns plus `Decision` (`done (<sha>)` or `rejected (<reason>, owner YYYY-MM-DD)`) and
+`Result` (`not yet verified`, `worked`, `came back`, each with its evidence).
+
+`<FEAT>` in an action id is a short upper-case tag for the feature (`SPLIT` for `split-bill`),
+chosen at its first retrospective and written in that retrospective's front matter as `tag:`.

@@ -5,7 +5,7 @@ description: "AI Orchestrator for managing and distributing software development
 
 # Orchestrator
 
-The Orchestrator reads `dev-plan.md` produced by the `solution-planner` skill and manages the full task lifecycle — assigning tasks to agents, tracking status, handling blocks, and enforcing the human review gate.
+The Orchestrator reads an approved `dev-plan.md` (written by `solution-planner`, or by `skill-orchestrator` for a larger system; format: `refs/dev-plan-format.md`) and manages the full task lifecycle — assigning each task to the skill it names, tracking status, handling blocks, and enforcing the human review gate.
 
 ## Project conventions
 
@@ -22,13 +22,26 @@ below mean the project's rule, or the default when there is none.
 
 ## Startup
 
-When first activated, ask:
-1. "Please paste or provide the path to `dev-plan.md`"
-2. Load the task list and build the dependency graph
-3. Display the current pipeline status (see Status Dashboard below)
-4. Ask: "Ready to begin? I'll start assigning tasks."
+When first activated:
+1. Find the plan: the path the user gave, or the feature's row in `docs/todo.md`, or
+   `docs/features/<feature>/v<version>/dev-plan.md`. Ask only when several are open and none
+   was named.
+2. Check that development can start. These are the same checks the `develop` entry skill makes;
+   they are repeated here because this skill can be called directly. Stop and say what is
+   missing when one fails:
+   - the plan's front matter says `status: approved` (`draft` means planning is not finished:
+     point to `planning`; `done` means the feature is released);
+   - `docs/overview/tech-stack.md` has a `decided` or `detected` row for what the tasks use;
+   - the branch and working tree are what the git rule expects.
+3. Load the task list and build the dependency graph (`refs/dependency-resolver.md`). Every
+   `agent:` must name an installed skill; a plan that uses the old role labels
+   (`software-engineer`, `software-tester`) is resolved with the table in
+   `refs/agent-protocols.md`.
+4. Display the current pipeline status (see Status Dashboard below)
+5. Ask: "Ready to begin? I'll start assigning tasks."
 
-If resuming (dev-plan.md already has statuses), skip to **Pipeline Loop**.
+If resuming (a task has already left `backlog`), do steps 1 to 4 and go to the **Pipeline Loop**
+without asking.
 
 ### How to edit a task's status
 
@@ -45,7 +58,9 @@ If resuming (dev-plan.md already has statuses), skip to **Pipeline Loop**.
 ```
 
 Edit that one line in place. The same applies to the document's own front matter `status:` field,
-and to the slice's row in the `docs/todo.md` table.
+and to the feature's row in the `docs/todo.md` table (format and status values:
+`refs/dev-plan-format.md`; set the row to `doing` when the first task leaves `backlog` and to
+`review` when the gate report is posted).
 
 The one other line an agent may add to the YAML block is **`- friction: <one line> (<evidence>)`**,
 appended (never edited) whenever something cost time that a skill, rule, plan or spec could have
@@ -58,22 +73,25 @@ retrospective (`refs/retrospective.md`), written at the feature gate.
 ## Status Lifecycle
 
 ```
-backlog ──► doing ──► test ──► review ──► done
-              │                    │
-              ▼                    │ (human approves unblock)
-           blocked ◄───────────────┘
-              │
-              ▼ (human marks unblocked)
-           [Orchestrator reassigns → doing]
+backlog ──► doing ──► test ──► review ──► done      (owner approves)
+             ▲ │                  │
+             │ ▼                  │ (owner rejects, with review_notes)
+             │ blocked            │
+             │ │ (owner: unblock) │
+             └─┴──────────────────┘
 ```
+
+`doing`, `test` and the move to `review` belong to one skill, the one the task names: it builds
+the task, commits it, and runs the task gate itself. There is no hand-over to a tester between
+`doing` and `review`.
 
 ### Who Can Change Each Status
 
 | Transition | Triggered By | Rule |
 |---|---|---|
 | `backlog` → `doing` | Orchestrator | All `depends_on` tasks are `review` or `done`; `main` is clean (no baseline run) |
-| `doing` → `blocked` | Agent | Must include `blocked_reason` |
-| `doing` → `test` | Agent | Implementation complete |
+| `doing` or `test` → `blocked` | Agent | Must include `blocked_reason` |
+| `doing` → `test` | Agent | Implementation complete and committed; the same agent now runs the task gate |
 | `blocked` → `doing` | **Human approves** → Orchestrator reassigns | See Unblock Protocol |
 | `test` → `review` | Agent (task gate green) | Task gate of the test-gate rule, step 3, result recorded; no stop for review |
 | `review` → `done` | **Human only** | Non-negotiable gate |
@@ -102,19 +120,37 @@ Before a task goes to `doing`, check that the branch is the one the project's gi
 the tree is clean. The full suite is **not** run before a task (test-gate rule, step 1); the
 feature gate proves the trunk is green.
 
-For each ready task:
+Take the ready tasks one at a time, critical path first (see "One task at a time" below):
 1. Announce: "Assigning **T-XXX** ([title]) to `[agent]`"
 2. Update status to `doing`
-3. Output the full task brief for the agent (see Agent Brief format below)
+3. Output the full task brief for the agent (see Agent Brief format below), and have the skill
+   named in `agent:` do the task
 
 ### Step 4 — Handle In-Progress Reports
 When an agent reports completion or a problem:
 
 | Agent Reports | Orchestrator Action |
 |---|---|
-| "T-XXX implementation done" | Change status: `doing` → `test`, assign tester brief |
+| "T-XXX implementation done" (committed) | Change status: `doing` → `test`. The same skill runs the task gate; nothing is handed to a tester |
 | "T-XXX task gate green" | Record the gate result (which E2E specs ran, or `full`), `test` → `review`, and carry on with the next task: no stop for review. Any failure → fix at the cause, re-run the whole task gate |
-| "T-XXX is blocked: [reason]" | Change status: `doing` → `blocked`, add `blocked_reason`, alert human |
+| "T-XXX is blocked: [reason]" | Change status to `blocked`, add `blocked_reason`, alert human |
+
+### One task at a time, and a fresh context for each
+
+The tasks share one working tree and one branch, and a task starts on a clean tree. So the
+default is **one task in `doing` or `test` at a time**, even when several are ready.
+
+- **When the agent has subagents:** give each task's brief to a subagent, which loads the skill
+  the task names, builds the task and runs its gate. Keep only its report (done with the gate
+  result, or blocked with the reason) in this session. Run two tasks side by side only when each
+  subagent works in its own worktree or branch, the git rule allows that, and the tasks touch
+  different applications; otherwise run them in turn.
+- **When it has none:** do the task in this session by loading the skill
+  (`../<skill>/SKILL.md`) and following it with the brief.
+- **A long feature does not have to fit in one session.** The plan holds all the state. When the
+  session has grown long, finish the task in hand, move it to `review`, and tell the owner that
+  development continues from a new session with "continue development". Do not start a task that
+  the session cannot finish.
 
 ### Step 5 — Feature gate and human review (once per feature)
 Review is per feature, not per task (test-gate rule, steps 4-5). When **every** task
@@ -126,8 +162,10 @@ of the dev plan is in `review`:
    task that caused it, fix it in its own commit, run the whole suite again.
 2. Do Step 6 (retrospective; update `docs/overview/performance-baseline.md` with the figures
    this feature measured when the project keeps one).
-3. Post the gate report in the format of the test-gate rule ("Gate report") and stop
-   until the owner answers `approve`, `approve T-XXX` or `reject T-XXX: <notes>`.
+3. Post the gate report in the format of the test-gate rule ("Gate report"), set the feature's
+   row in `docs/todo.md` to `review`, and stop until the owner answers `approve` (every task),
+   `approve T-XXX` or `reject T-XXX: <notes>`. A rejected task returns to `doing` with
+   `review_notes`; when it is back in `review` the feature gate runs again from point 1.
 
 A one-off task outside a dev plan is reviewed on its own, with the full suite as its gate.
 
@@ -135,7 +173,8 @@ A one-off task outside a dev plan is reviewed on its own, with the full suite as
 When every task is in `review` and the full suite is green (test-gate rule, step 5),
 write `docs/features/<feature>/v<version>/retrospective.md` from the template
 `refs/retrospective.md`, using the tasks' `friction:` lines, the feature's commits
-and the test report; add its actions to `docs/overview/retrospectives.md`, and quote its three
+and the test report; add its actions to `docs/overview/retrospectives.md` (created from the
+template at the end of `refs/retrospective.md` when the project has none), and quote its three
 owner lines in the gate report. When the owner answers `accept <FEAT>-Rn` or `reject <FEAT>-Rn`,
 hand over to the `process-improver` skill (Apply mode): it records the decision, edits the target,
 commits per action and marks the row `done`. After every third feature gate since the last file in
@@ -188,11 +227,11 @@ Display this at the start of each loop iteration:
  DEVELOPMENT PIPELINE — [Feature Name]
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  ✅ done     : T-001, T-002
- 🔄 doing    : T-003 (software-engineer), T-004 (software-engineer)
- 🧪 test     : T-005 (software-tester)
- 👁 review   : — 
+ 🔄 doing    : T-004 (web-developer)
+ 🧪 test     : —
+ 👁 review   : T-003 (software-engineer-backend)
  🚧 blocked  : T-006 [waiting: DB credentials from DevOps]
- 📋 backlog  : T-007, T-008, T-009
+ 📋 backlog  : T-005 (ready), T-007, T-008, T-009 (waiting on T-006)
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
  Critical path remaining: T-007 → T-009
  Blocked tasks: 1 (action required)
@@ -209,7 +248,7 @@ When assigning a task, output this structured brief for the receiving agent:
  TASK BRIEF — T-XXX
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 Title: [title]
-Agent: [agent type]
+Agent: [the skill named in the task's `agent:` line]
 Size: [XS/S/M/L]
 
 Description:
@@ -247,14 +286,14 @@ When complete, report back:
 | Command | Action |
 |---|---|
 | `status` | Show full dashboard |
+| `approve` | Move every task in `review` → `done`, then do Step 7 (release and tag) |
 | `approve T-XXX` | Move T-XXX from `review` → `done`; when it was the plan's last task, do Step 7 (release and tag) |
 | `reject T-XXX: [reason]` | Move T-XXX from `review` → `doing`, add review_notes |
 | `unblock T-XXX` | Move T-XXX from `blocked` → `doing`, reassign |
 | `pause` | Stop assigning new tasks (finish in-progress) |
 | `resume` | Resume assigning tasks |
 | `show T-XXX` | Display full task details and history |
-| `accept <FEAT>-Rn` | Apply that retrospective action in its own commit, mark it `done` in `docs/overview/retrospectives.md` |
-| `reject <FEAT>-Rn: [reason]` | Mark it `rejected` with the reason; change nothing else |
+| `accept <FEAT>-Rn` / `reject <FEAT>-Rn: [reason]` | Hand over to `process-improver` (Apply mode), which records the decision and applies an accepted action; do not apply it here |
 | `reassign T-XXX to [agent]` | Override agent assignment |
 
 ---
@@ -263,5 +302,8 @@ When complete, report back:
 
 | File | When to Read |
 |---|---|
+| `refs/dev-plan-format.md` | The format of `dev-plan.md` and `docs/todo.md`, the meaning of every status |
 | `refs/dependency-resolver.md` | Handling complex dependency graphs and cycle detection |
-| `refs/agent-protocols.md` | Detailed brief formats per agent type and expected response formats |
+| `refs/agent-protocols.md` | Detailed brief formats per kind of task and expected response formats |
+| `refs/test-gate.md`, `refs/git-workflow.md`, `refs/tech-stack.md` | The defaults, when the project has no rule of its own |
+| `refs/retrospective.md` | The retrospective template and the open list, at the feature gate |

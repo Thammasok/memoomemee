@@ -21,7 +21,8 @@ still be called directly.
 ## 1. Find the feature
 
 - Read `docs/todo.md` and list `docs/features/`. If the user named a feature, find its newest
-  `v<version>/` folder.
+  `v<version>/` folder. `docs/todo.md` lists only features whose plan is approved, and a project
+  may not have it yet: the folders are what counts.
 - If no feature is named and several are open, show them in one short list and ask which. If none
   exists, this is a new feature: ask for it in one sentence.
 - Look in `docs/discovery/` for a brief on the same idea. A brief is optional and planning never
@@ -36,7 +37,8 @@ still be called directly.
 ## 2. Read its state
 
 Planning writes four artifacts into `docs/features/<feature>/v<version>/`, in this order. The
-first one that is missing, or whose front matter is not approved, is where planning continues:
+first one that is missing, or whose front matter does not say `status: approved`, is where
+planning continues (`draft` means it is written and waits for the owner):
 
 | Artifact | Phase |
 |---|---|
@@ -45,10 +47,14 @@ first one that is missing, or whose front matter is not approved, is where plann
 | `ux-design.md` | 3 UX/UI design (skipped for a feature with no interface) |
 | `dev-plan.md` | 4 Development plan |
 
+If the folder holds a `pipeline.md`, the feature is on the larger-system route and that file
+says where it stands: hand over to `skill-orchestrator` to resume it (step 3), whatever the
+table above shows.
+
 Also check `docs/overview/tech-stack.md`. If the project has none, say so: the design phase will
 create it (`../orchestrator/refs/tech-stack.md`).
 
-If `dev-plan.md` is approved, planning is finished. Say so, give the count of tasks in each
+If `dev-plan.md` says `status: approved`, planning is finished. Say so, give the count of tasks in each
 status, and point to `develop` (or to `review` when every task is in `review`). A change to an
 approved plan is a new version folder, not an edit.
 

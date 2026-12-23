@@ -11,7 +11,8 @@ Feature
 ├── API Layer (endpoints, validation, serialization)
 ├── Frontend / UI (if applicable)
 ├── Integration (connect to external services)
-└── Testing (unit, integration, E2E — as separate tasks)
+└── Testing (one design task first, one automate-tests task last; unit, integration and
+    API tests are written inside the engineering task they belong to)
 ```
 
 ---
@@ -37,7 +38,7 @@ Feature
 - [ ] Description explains WHAT and WHY, not HOW (agent decides how)
 - [ ] Acceptance criteria are binary (pass/fail, not subjective)
 - [ ] Dependencies are explicit task IDs
-- [ ] Agent type is correct (software-engineer, software-tester, or reviewer)
+- [ ] `agent:` names one installed skill (see the table below), not a role
 - [ ] No task blocks itself (circular dependencies checked)
 
 ### Acceptance Criteria Writing
@@ -57,28 +58,32 @@ Each criterion should be independently verifiable:
 
 ## Agent Assignment Guide
 
-| Agent | Assign When | Executed by skill |
-|---|---|---|
-| `software-engineer` | Implement code: models, services, APIs, UI, migrations | `software-engineer-backend` (API, DB, poller, webhook) · `web-developer` (web UI: Vite SPA, Next.js, React Router / Remix, TanStack Start or Astro) |
-| `software-tester` | Write and run tests: unit, integration, E2E | `software-tester-automation` (write) · `software-tester-execution` (run + triage) |
-| `reviewer` | Human review gate — code review, UAT, security review | Human — never an agent |
+`agent:` is the name of the skill that does the task, exactly as it is installed. The full table
+of when to assign each one is in `SKILL.md`, Phase 4.
 
-These are **role labels** used in `dev-plan.html`, not skill names. The right-hand column is
-how the orchestrator resolves a role to an installed skill at assignment time.
+| `agent:` | Assign when |
+|---|---|
+| `software-engineer-backend` | Server-side code: models, services, APIs, migrations |
+| `web-developer` | The React web app: routes, views, components |
+| `ai-engineer` | Prompts, retrieval, agent loops, evals |
+| `devops-engineer` | Containers, CI/CD, infrastructure |
+| `software-tester-design` | The plan's one test-design task (first) |
+| `software-tester-automation` | The plan's one automate-tests task (last; owns the feature gate) |
 
-**Testing task rule:** Every implementation task (M or larger) should have a corresponding `software-tester` task that depends on it.
+**Tests are part of the task.** An engineering task writes and passes its own unit, integration
+and API tests (its TDD contract) and runs its task gate. Do not add a tester task per
+implementation task.
 
-**Review task rule:** Place a `reviewer` task before any task that:
-- Changes authentication or authorization logic
-- Modifies production data schema
-- Integrates with external payment or sensitive systems
-- Closes a major user-facing feature
+**No review tasks.** The owner reviews once per feature, at the feature gate, not per task. When
+a change is risky enough to need the owner's eyes before more is built on it (authentication, a
+production schema change, a payment integration), say so in the task's notes and put it early in
+the plan; if it needs a decision before it can be built, that decision belongs in `design.md`.
 
 ---
 
 ## Dependency Rules
 
-- `doing` requires all `depends_on` tasks to be `done`
+- A task can start when all its `depends_on` tasks are in `review` or `done`
 - Orchestrator enforces this — do not mark dependencies manually
 - A task can depend on multiple tasks: `depends_on: [T-001, T-003]`
 - Avoid long chains — aim for parallel paths where possible
@@ -92,26 +97,12 @@ T-001 (DB migration) → T-003 (User service) → T-007 (Auth API) → T-012 (E2
 = 4 sequential tasks = ~2 days minimum
 ```
 
-Everything not on the critical path can run in parallel to save time.
+Tasks share one working tree, so they are built one at a time: put the critical path first.
 
 ---
 
-## Task Template (complete)
+## Task Template
 
-```markdown
-### T-XXX
-- title: [Verb phrase describing the task]
-- description: |
-    [What needs to be done and why.
-    Include relevant context from design.html — component name,
-    API endpoint, data model changes. Don't describe HOW to implement.]
-- agent: software-engineer
-- depends_on: [T-001, T-002]
-- status: backlog
-- size: S | M | L
-- acceptance_criteria:
-  - [ ] [Binary, testable criterion]
-  - [ ] [Binary, testable criterion]
-- notes: |
-    [Optional: edge cases, known gotchas, links to design decisions]
-```
+The task block, the TDD contract and the two test tasks are specified in
+`../orchestrator/refs/dev-plan-format.md`. Write every task in that format: describe what
+and why (with the component, endpoint and data-model change from `design.md`), not how.

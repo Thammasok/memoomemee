@@ -1,6 +1,6 @@
 ---
 name: process-improver
-description: "Improves the delivery process itself: applies retrospective actions the owner accepted to skills, rules and docs, and reviews the whole process across features (recurring friction, gate numbers, stale or conflicting skills and rules). Use whenever the user says: 'accept AI-R3', 'apply the retrospective actions', 'apply accepted actions', 'improve the skills', 'update the skill from the retrospective', 'review the process', 'process review', 'how is our workflow doing', 'which actions are pending', 'did that action work', 'clean up the rules', or asks to audit, tidy or improve the project's skills, rules (`.claude/rules`) or instructions file (`CLAUDE.md` / `AGENTS.md`). Also use after every third feature gate. Do NOT use to write a feature's own retrospective (that is the feature gate, template `.claude/knowledges/retrospective.md`)."
+description: "Improves the delivery process itself: applies retrospective actions the owner accepted to skills, rules and docs, and reviews the whole process across features (recurring friction, gate numbers, stale or conflicting skills and rules). Use whenever the user says: 'accept AI-R3', 'apply the retrospective actions', 'apply accepted actions', 'improve the skills', 'update the skill from the retrospective', 'review the process', 'process review', 'how is our workflow doing', 'which actions are pending', 'did that action work', 'clean up the rules', or asks to audit, tidy or improve the project's skills, rules (`.claude/rules`) or instructions file (`CLAUDE.md` / `AGENTS.md`). Also use after every third feature gate. Do NOT use to write a feature's own retrospective (that is the feature gate, run by orchestrator)."
 ---
 
 # Process Improver
@@ -19,7 +19,7 @@ Files it works with:
 
 | File | Role |
 |---|---|
-| `docs/overview/retrospectives.md` | The open list, kept short because agents read it: "Open" (`pending`, `accepted`) and "To verify" (applied, not yet proved by a later feature). |
+| `docs/overview/retrospectives.md` | The open list (template: the end of `../orchestrator/refs/retrospective.md`), kept short because agents read it: "Open" (`pending`, `accepted`) and "To verify" (applied, not yet proved by a later feature). |
 | `docs/overview/retrospectives-archive.md` | Closed actions (applied or rejected) with their result. Read only in a review or for the history of one action. The two files together are the single source of truth for action status. |
 | `docs/features/<feature>/v<version>/retrospective.md` | Evidence and the full action text. Its `Owner decision` cell is updated together with the table. |
 | `docs/overview/process-reviews/YYYY-MM-DD.md` | The report of one review. |

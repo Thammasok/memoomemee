@@ -23,7 +23,7 @@ Phase 4: Development Plan        →  docs/features/[feature-name]/v[version]/de
 - `[version]` — matches the `version:` field, prefixed with `v` (e.g. `v1.0`, `v1.1`)
 - All artifacts share one directory: `docs/features/[feature-name]/v[version]/`
 - New version = new directory — never overwrite a previous version
-- The directory depth is **fixed** — every artifact is exactly three levels below `docs/` (`docs/features/[feature-name]/v[version]/`), which is what makes the relative asset path in the skeleton below work unchanged in every slice
+- The directory depth is **fixed** — every artifact is exactly three levels below `docs/` (`docs/features/[feature-name]/v[version]/`), so relative links between artifacts and to `docs/overview/` are the same in every feature
 
 **Commit once, at the end** (the project's git rule, usually `.claude/rules/git.md`; default: `../orchestrator/refs/git-workflow.md`): a phase gate saves its file but does not commit it.
 All the plan's files and the `docs/todo.md` row go in one commit after the Phase 4 gate. To resume, read
@@ -80,6 +80,15 @@ Before starting, ask the user:
 | Mermaid diagrams use fenced code blocks with `mermaid` language | Renders in most Markdown viewers (GitHub, VS Code, etc.) |
 | Keep metadata at the top of each file | Front matter for version, status, date, and dependencies |
 
+### Status: `draft` until the owner approves
+
+Every artifact is written with `status: draft`. At its phase gate, show the artifact and ask the
+owner to approve it. Only when the owner says so, change that one line to `status: approved`,
+then start the next phase. Never write `approved` in advance, and never start a phase while the
+artifact it requires is still `draft`: the entry skills (`planning`, `develop`) and `orchestrator`
+read this field to decide where a feature stands. The full table of values is in
+`../orchestrator/refs/dev-plan-format.md`.
+
 ---
 
 ## Phase 1 — Requirements Gathering
@@ -94,7 +103,7 @@ Before starting, ask the user:
    ("regroup 1,000 rows in under 200 ms"), cites the pattern row it builds on, and says when the feature pushes a pattern past the
    size it was measured at. Raising a limit (more rows, more entities) is itself a requirement.
 4. Surface and resolve ambiguities before moving on
-4. Write `docs/features/[feature-name]/v[version]/requirements.md`
+5. Write `docs/features/[feature-name]/v[version]/requirements.md`
 
 > **If the feature has an LLM in it**, an NFR like "answers must be accurate" is unbuildable. Pin
 > the success signal here — the eval set, the metric, and the threshold that counts as passing —
@@ -144,7 +153,7 @@ The system SHALL [behaviour] when [condition]
 - [item]
 ```
 
-✅ **Phase gate:** Confirm with user. Save to `docs/features/[feature-name]/v[version]/requirements.md`.
+✅ **Phase gate:** Save to `docs/features/[feature-name]/v[version]/requirements.md` as `draft`, ask the owner to approve, and set `status: approved` when they do.
 
 ---
 
@@ -169,25 +178,26 @@ The system SHALL [behaviour] when [condition]
    - the token budget and the p95 latency target the design is held to
    - the eval strategy — golden set, metric, threshold — that proves it works
    - the provider abstraction, so the model can be swapped without reshaping the app
-4. **Check the design against the current limits** (`docs/overview/performance-baseline.md`).
-   For each screen and endpoint, name the pattern it uses (browser-side regroup, re-read after a
-   save, canvas, list rendered whole, API transaction) and its headroom at the feature's maximum
-   size. When that size is past what was measured, the headroom is under 20 %, or an open finding
-   sits on the pattern: measure a spike before choosing, or design the next pattern in (paging,
-   windowing, in-place update, server-side filtering). Record it in a `## Capacity` section.
-   In the same section list the **shared surfaces** the feature touches: the entry chunk (a new
-   route or catalogue), the account menu and sidebar, the static scans (URLs, literals, import
-   fences) and other features' E2E walks. Each touched surface becomes a line in a task's
-   description in Phase 4, so its failing test is planned work, not a surprise.
-   Build that list from a search, not from memory: for each existing page, menu, column or visible text the
-   feature changes, search the tests and the UI source for its route, text or role name (`grep -rln`) and list every hit
-   (header text, heading and table counts, menu item counts, English-leak allowlists) with the task that
-   updates it. A list written from memory misses some.
-   When the feature changes how the tests reach the app (a production build instead of the dev server, a proxy, a
-   port, a bundler or library upgrade), also search the tests for what only one environment has: module paths
-   (`/src/`, `node_modules`, `.tsx`), chunk and library names in routes and log scans, and output
-   that differs in production (minified names, attribution links). List every hit with the task that updates it;
-   otherwise they surface one gate run at a time.
+4. **Check the design against the current limits** (`docs/overview/performance-baseline.md`,
+   when the project keeps one). For each screen and endpoint, name the pattern it uses (for
+   example: a list rendered whole, filtering in the browser, a re-read after every save, one
+   transaction per request) and its headroom at the feature's maximum size. When that size is
+   past what was measured, the headroom is under 20 %, or an open finding sits on the pattern:
+   measure a spike before choosing, or design the next pattern in (paging, windowing, in-place
+   update, server-side filtering). Record it in a `## Capacity` section.
+   In the same section list the **shared surfaces** the feature touches: anything that other
+   features and their tests also depend on, such as shared navigation and layout, the entry
+   bundle, shared configuration, the database schema, and checks that scan the whole codebase.
+   Each touched surface becomes a line in a task's description in Phase 4, so its failing test
+   is planned work, not a surprise.
+   Build that list from a search, not from memory: for each existing page, menu, column or
+   visible text the feature changes, search the tests and the UI source for its route, text or
+   role name and list every hit with the task that updates it. A list written from memory
+   misses some.
+   When the feature changes how the tests reach the app (a production build instead of the dev
+   server, a proxy, a port, a bundler or library upgrade), also search the tests for what only
+   one environment has (source paths, chunk and library names, output that differs when
+   minified) and list every hit with its task; otherwise they surface one gate run at a time.
    A design limit found at the feature gate costs a new plan version; found here it costs a spike.
 5. Produce: component diagram, data model, API contracts, key decisions
 6. Write `docs/features/[feature-name]/v[version]/design.md`
@@ -250,7 +260,7 @@ flowchart LR
 
 | Shared surface | Touched by | What changes | Task |
 |---|---|---|---|
-| entry chunk / account menu and sidebar / static scans / other features' E2E walks | … | … | T-00N |
+| shared navigation / entry bundle / schema / codebase-wide checks / another feature's E2E specs | … | … | T-00N |
 
 ## Dependencies
 
@@ -261,7 +271,7 @@ Cite requirements by anchor — `[FR-003](requirements.md#fr-003)` — rather th
 The anchor exists because `FR-003` is a heading in `requirements.md`; never add an HTML `<a id>`
 to make a link resolve.
 
-✅ **Phase gate:** Confirm with user. Save to `docs/features/[feature-name]/v[version]/design.md`.
+✅ **Phase gate:** Save to `docs/features/[feature-name]/v[version]/design.md` as `draft`, ask the owner to approve, and set `status: approved` when they do. A new or changed `docs/overview/tech-stack.md` is approved at this gate too.
 
 ---
 
@@ -329,7 +339,7 @@ owner names; ask when there is none.
 ```markdown
 ---
 version: 1.0
-status: approved
+status: draft
 date: YYYY-MM-DD
 requires: design.md
 ---
@@ -387,7 +397,7 @@ requires: design.md
 - **Keyboard flow** — [confirmed/issues]
 ```
 
-✅ **Phase gate:** Confirm designs are approved with user. Save to `docs/features/[feature-name]/v[version]/ux-design.md`. Do **not** proceed to Phase 4 until the user confirms approval.
+✅ **Phase gate:** Save to `docs/features/[feature-name]/v[version]/ux-design.md` as `draft`, ask the owner to approve the designs, and set `status: approved` when they do. Do **not** proceed to Phase 4 until then.
 
 ---
 
@@ -411,12 +421,12 @@ requires: design.md
    engineering task whose behaviour it checks: that task automates it, lists it in its acceptance criteria and
    `depends_on` the design task. Cases automated only by the last task let bugs reach review.
 5. Add one `software-tester-automation` task (depends on all engineering tasks + the design task). It
-   automates the `TC-E` cases and the a11y and responsive walkers, writes the report and owns the feature gate;
-   the `TC-A` / `TC-C` cases are already automated by the engineering tasks.
+   automates the `TC-E` cases (and the accessibility and responsive checks, when the project has them), writes
+   `test-report.md` and owns the feature gate; the `TC-A` / `TC-C` cases are already automated by the engineering tasks.
 6. For an LLM feature, add one `ai-engineer` **eval** task — the harness, the golden set, and the
    regression threshold from `design.md`. It is a deliverable of its own, never a line item inside
    the feature task, and it gates the slice the way the test tasks do
-7. Assign agent types, set dependencies, initialize all statuses to `backlog`
+7. Set each task's `agent:` to the skill that does it (table below), set dependencies, initialize all statuses to `backlog`
 8. Write `docs/features/[feature-name]/v[version]/dev-plan.md`
 
 > **No UX/UI tasks in the dev plan.** Lo-fi, hi-fi, and design review were completed in Phase 3. Do NOT add `ux-ui-designer` tasks to the dev plan. Frontend engineering tasks may reference `ux-design.md` in their description but do not `depends_on` any design task — the design is already approved.
@@ -440,149 +450,31 @@ requires: design.md
 
 ### Task block format — read this before writing the plan
 
-The Orchestrator **edits this file in place**, flipping `status:` as tasks move
-`backlog → doing → test → review → done` and adding `blocked_reason:` when a task stalls.
+The format of `dev-plan.md` is in `../orchestrator/refs/dev-plan-format.md`: the front matter,
+the task block, the TDD contract, the two test tasks and the status legend. Read it now and
+follow it exactly, because `orchestrator` **edits the plan in place**, flipping one `status:`
+line per task as it moves `backlog → doing → test → review → done`. A plan in another shape
+cannot be run.
 
-Each task's fields are stored in a YAML-style code block in the same line-oriented format
-the Orchestrator already edits — one field per line, `- key: value`. The heading above it carries
-the task id, so its generated slug (`#t-001--short-title`) is the link target — no HTML anchor.
+The parts that are most often got wrong:
 
-**Output contract**:
+- The heading is `### T-001 — short title`, and the fields sit in a fenced `yaml` block under
+  it, one `- key: value` per line.
+- `agent:` is one skill name from the table above, never a role such as "software-engineer".
+- Every engineering task has "Acceptance criteria" (binary, `- [ ]`) and "Test cases (TDD
+  contract)" with at least its `TC-U` cases: an id, given / when / then, and concrete test data.
+- The plan is written with `status: draft` in its front matter and every task at `backlog`.
 
-```markdown
----
-version: 1.0
-status: active
-date: YYYY-MM-DD
-requires: design.md
-ux-design: ux-design.md  # omit if backend-only
----
-
-# Development Plan: [Feature/Project Name]
-
-## Summary
-
-- **Total tasks** — N
-- **Estimated effort** — X days
-- **Critical path** — [T-001](#t-001) → [T-003](#t-003) → [T-007](#t-007)
-
-## Tasks
-
-### T-001 — [short title — engineering task]
-
-```yaml
-- title: [short title]
-- description: >
-  [what needs to be done and why. For frontend tasks, reference the approved
-  ux-design.md component specs directly — e.g. "implement per ux-design.md §Screen Name".]
-- agent: software-engineer-backend | web-developer
-- depends_on: [T-002]
-- status: backlog
-- size: S | M | L
-```
-
-#### Acceptance criteria
-
-- [ ] [binary, testable criterion]
-- [ ] The TC-A / TC-C cases T-002 maps to this task are automated and pass
-
-#### Test cases (TDD contract)
-
-```yaml
-unit:
-  - id: TC-U-001
-    scenario: [behaviour being tested]
-    given: [precondition / input state]
-    when: [action or function call]
-    then: [expected output or side effect]
-    test_data:
-      input: [concrete value]
-      expected: [concrete expected result]
-  - id: TC-U-002
-    scenario: [edge case or error path]
-    given: [precondition]
-    when: [action]
-    then: [expected error or boundary behaviour]
-    test_data:
-      input: [value]
-      expected: [error type or message]
-```
-
-**Notes** — [optional context, gotchas, known edge cases]
-
-### T-002 — Design test cases — [feature]
-
-```yaml
-- title: Design test cases — [feature]
-- description: >
-  Using the software-tester-design skill, produce structured TC-xxx test cases covering
-  all test levels: unit boundaries, API (happy path + error paths + auth), frontend
-  component, and E2E flows. Run Steps 0–4 (SUT definition → business flow → field specs
-  → scenarios → test data). Output must be in TC-xxx format for software-tester-automation, with a
-  table mapping each engineering task's contract id to the TC ids that automate it, and naming the
-  engineering task that automates each TC-A / TC-C case.
-- agent: software-tester-design
-- depends_on: []
-- status: backlog
-- size: S | M | L
-```
-
-#### Acceptance criteria
-
-- [ ] SUT definition documented
-- [ ] TC-xxx cases cover happy path, boundaries, error paths, and business rules
-- [ ] Each TC includes Level, Input, Expected Output, Preconditions, and Mock needed
-
-**Notes** — Runs first; depends only on requirements/design, not on code. The engineering tasks that
-automate its TC-A / TC-C cases depend on it.
-
-### T-003 — Automate tests — [feature]
-
-```yaml
-- title: Automate tests — [feature]
-- description: >
-  Using the software-tester-automation skill, convert the TC-E cases from T-002 into
-  Playwright specs and walker states; the engineering tasks automated the TC-A / TC-C cases.
-  This is the last task of the plan and it owns the feature gate: its gate is the full suite
-  (all 7 steps, the whole E2E run with `final`) on HEAD, not the task gate.
-- agent: software-tester-automation
-- depends_on: [T-001, T-002]
-- status: backlog
-- size: S | M | L
-```
-
-#### Acceptance criteria
-
-- [ ] All TC-* from T-002 automated and passing
-- [ ] Coverage >= [threshold]%
-- [ ] Test report produced with pass/fail per TC-id
-- [ ] Full suite green on HEAD, unrelated failures included; the run (sha, numbers) is in the report
-
-**Notes** — Report "T-XXX done" with the full test report when all TCs pass. Do not move this task
-to `review` while any step of the full suite is red, whoever caused the failure.
-
-## Status Legend
-
-| Status | Changed By | Meaning |
-|--------|-----------|---------|
-| `backlog` | Orchestrator | Ready, waiting to be picked up |
-| `doing` | Orchestrator / Agent | Agent actively working |
-| `blocked` | Agent | Stuck, needs human intervention |
-| `test` | Agent | Dev done, needs testing |
-| `review` | Agent / Tester | Human must review before advancing |
-| `done` | Human | Approved and complete |
-```
-
-✅ **Phase gate:** Confirm with user. Then:
-1. Save to `docs/features/[feature-name]/v[version]/dev-plan.md`
-2. Append a row to the "Slices under development" table in `docs/todo.md` — the Orchestrator's
-   index. Edit that table in place; **never regenerate
-   `todo.md`**, which would discard the carried-work table below it:
-   ```markdown
-   | [Feature Display Name] | v[version] | [dev-plan.md](feature-name]/v[version]/dev-plan.md) | todo | [gate reached] | YYYY-MM-DD |
-   ```
+✅ **Phase gate:** Save to `docs/features/[feature-name]/v[version]/dev-plan.md` as `draft` and ask
+the owner to approve the plan. When they do:
+1. Set the plan's front matter to `status: approved`.
+2. Add the feature's row to the "Features" table of `docs/todo.md`, with status `todo` (format in
+   `../orchestrator/refs/dev-plan-format.md`). Create the file from that template when the
+   project has none. Edit the table in place; **never regenerate `todo.md`**, which would
+   discard whatever else the project keeps in it.
 3. Commit the whole plan at once: every artifact of the version folder plus `docs/todo.md`, as
    `docs([feature-name]): add approved v[version] plan`, then push only when the project's git rule says to
+4. Stop. Development is the owner's call: the next step is `develop`.
 
 ---
 
@@ -591,7 +483,7 @@ to `review` while any step of the full suite is red, whoever caused the failure.
 - Acceptance criteria must be binary and testable — flag any that are vague
 - `blocked` tasks must include a `blocked_reason` field
 - Greenfield: create setup/CI/environment tasks first
-- Existing systems: include a discovery/audit task as the first engineering task before any implementation tasks
+- Existing systems: include an audit task (read the code the feature will change, report what differs from the design) as the first engineering task before any implementation tasks
 - Backend-only features: skip Phase 3 entirely; no ux-design.md is created
 - LLM behaviour is **evaluated, not asserted**: the golden set, LLM-as-judge rubric, and regression
   thresholds belong to an `ai-engineer` task, while `software-tester-design` / `-automation` keep
@@ -606,4 +498,5 @@ to `review` while any step of the full suite is red, whoever caused the failure.
 | `refs/requirements-guide.md` | Phase 1 — elicitation techniques |
 | `refs/design-patterns.md` | Phase 2 — architecture and design decision frameworks |
 | `refs/task-breakdown.md` | Phase 4 — WBS, sizing, and task writing guide |
+| `../orchestrator/refs/dev-plan-format.md` | Phase 4 — the exact format of `dev-plan.md` and `docs/todo.md`; every phase — the `status:` values |
 | `refs/test-design-guide.md` | Phase 4 — TC-xxx format and test data strategy |

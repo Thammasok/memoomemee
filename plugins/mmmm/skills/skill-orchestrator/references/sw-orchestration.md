@@ -2,7 +2,10 @@
 
 ## Purpose of Phase 5
 
-Phase 5 answers three questions before any engineer writes a line of code:
+Phase 5 adds a `## Build order and contracts` section to the feature's `dev-plan.md` and makes
+every task's `depends_on` agree with it. When the owner approves it (Gate 5) the plan becomes
+`status: approved` and development can start. It answers three questions before any engineer
+writes a line of code:
 1. **What is the exact API contract** — shared source of truth so FE and BE can build independently?
 2. **What is the build order** — what must exist before anything else can start?
 3. **How do FE and BE work in parallel** — what mocks allow FE to build before BE is ready?
@@ -11,8 +14,13 @@ Phase 5 answers three questions before any engineer writes a line of code:
 
 ## API contract specification
 
-The contract is the single most important output of Phase 5. It must be agreed by all
-parties (FE engineer, BE engineer, QA) before Phase 6 starts.
+The contract is the single most important output of Phase 5. It is approved by the owner at
+Gate 5, before Phase 6 starts. For a system with domain contracts (Phase 2.5), this section
+does not restate them: it links `docs/contracts/domain-{name}.yaml` and adds only what the
+tracks of this feature share.
+
+The code in this file is an example in one stack (NestJS, React, MSW). Use the project's own
+tools, from `docs/overview/tech-stack.md`; the rules are what carry over.
 
 ### REST contract format
 
@@ -109,27 +117,18 @@ export type CreateOrderError =
 
 ---
 
-## Parallel tracks diagram
+## Tracks
+
+Tasks are built one at a time, so "parallel" here means independent: neither track waits for
+the other to be finished, and the order between them is free.
 
 ```
-Sprint 0     Sprint 1                Sprint 2         Sprint 3
-──────────   ──────────────────────  ───────────────  ──────────
-
-BACKEND  ──► Domain logic ─────────► API error paths ─► Perf/Sec
-TRACK       Unit tests               Auth guards        Hardening
-            DB repo layer
-
-FRONTEND ──► Components w/ MSW ────► Connect real API ─► A11y + polish
-TRACK       Forms + validation       Page routing        Visual QA
-            TanStack Query mock
-
-TEST     ──► Unit test scripts ────► Bruno suite ──────► E2E + exploratory
-TRACK       MSW handler library      RTL component       Accessibility audit
-                                     tests
-
-SHARED   ──► API contract types (both tracks consume this from Day 1)
-             DB migrations (BE writes, FE reads via API)
-             CI pipeline (all tracks push to same pipeline)
+BACKEND   domain logic and its unit cases → repository layer → endpoints → error paths, guards
+FRONTEND  components against mocks → forms and validation → connect to the real API
+TEST      the last task: end-to-end specs, the full suite, the report
+SHARED    contract types (both tracks read them from the first task)
+          migrations (backend writes; the frontend reads through the API)
+          CI pipeline (every task runs through the same one)
 ```
 
 ### Integration checkpoint
@@ -137,11 +136,10 @@ SHARED   ──► API contract types (both tracks consume this from Day 1)
 Define the exact task after which FE switches from MSW to real API:
 
 ```
-Integration checkpoint: After TASK-010 (POST /api/orders handler) is merged to main
+Integration checkpoint: T-007, after T-004 (POST /api/orders) is in review
   → FE removes MSW override for POST /api/orders
-  → FE runs against real BE in staging
-  → QA runs Bruno collection against staging
-  → All three must agree: same request → same response shape
+  → the UI runs against the real API in the test environment
+  → the API cases and the UI's component cases both pass: same request, same response shape
 ```
 
 ---
@@ -209,16 +207,11 @@ contract. If the real API changes, the MSW handler changes first — this is the
 
 ## Build order: critical path
 
-Present the critical path explicitly so the team knows what must land first:
+Write the critical path in the plan, as task ids, so it is clear what must land first:
 
 ```
-Day 1–2:  INFRA + SCHEMA     → unblocks everything
-Day 3–5:  DOMAIN + REPO      → unblocks API handlers
-Day 4–7:  COMPONENTS + MSW   → FE builds in parallel (unblocked from Day 1 by contract)
-Day 6–8:  API HANDLERS       → unblocks integration checkpoint
-Day 8:    INTEGRATION POINT  → FE connects to real API
-Day 9–11: TEST AUTOMATION    → Bruno, RTL, Playwright suites
-Day 12+:  HARDENING          → perf, security, a11y, exploratory
+T-001 (workspace, CI) → T-002 (schema) → T-003 (domain) → T-004 (endpoint) → T-007 (connect) → T-008 (automate tests)
+Off the critical path: T-005, T-006 (UI against mocks)
 ```
 
 ---
@@ -229,7 +222,8 @@ Before presenting to human for approval:
 - [ ] API contract has all endpoints with full request/response/error shapes
 - [ ] Web client types are generated from the OpenAPI spec, not hand-written (no field name drift)
 - [ ] MSW handlers generated for every endpoint in the contract
-- [ ] Parallel tracks diagram shows BE and FE are independent
-- [ ] Integration checkpoint clearly named (which task, which branch)
+- [ ] No UI task depends on an API task except through the integration checkpoint
+- [ ] Integration checkpoint clearly named (which task)
 - [ ] Event contracts defined if event-driven architecture chosen
-- [ ] Critical path identified with day estimates
+- [ ] Critical path identified, as task ids, and every `depends_on` agrees with it
+- [ ] The section is in `dev-plan.md`, which is still `draft` until the owner approves

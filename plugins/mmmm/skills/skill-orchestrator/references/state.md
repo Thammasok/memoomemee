@@ -1,129 +1,137 @@
 # Pipeline State Reference
 
-## State block specification
+The state of a pipeline is a file: `docs/features/{feature}/{version}/pipeline.md`. It is
+written at Step 0, updated in the same turn as every change of state, and read first whenever a
+session resumes. The state block shown in a reply is rendered from it.
 
-Render the pipeline state block at the top of **every response** after Phase 0 is confirmed.
-This is the human's single source of truth for where the project stands.
+Two other places hold part of the state, and they win when they disagree with this file:
 
-### Full state block format
+- each planning artifact's front matter (`status: draft` or `approved`);
+- the task statuses in `dev-plan.md`, which `orchestrator` owns during Phases 6 to 8.
 
+## `pipeline.md` template
+
+```markdown
+---
+feature: {feature}
+version: {version}
+started: YYYY-MM-DD
+updated: YYYY-MM-DD
+current: 2.5            # the phase that is active or waiting at its gate
+---
+
+# Pipeline: {Project name} · {feature} {version}
+
+## Project register
+
+| | |
+|---|---|
+| Project | {name} |
+| Feature | {what is being built, one sentence} |
+| Owner | {who approves the gates} |
+| Domain skill | {name, or none: HUMAN-DRIVEN} |
+| In scope | {what is in} |
+| Out of scope | {what is explicitly excluded} |
+| Target delivery | {date, or none} |
+
+The technology is not recorded here: it is `docs/overview/tech-stack.md`, written in Phase 2.
+
+## Phases
+
+| # | Phase | Status | Artifact | Approved | Rev |
+|---|---|---|---|---|---|
+| 1 | Requirements | approved | [requirements.md](requirements.md) | 2026-01-15 | 3 |
+| 2 | System analysis and design | approved | [design.md](design.md) | 2026-01-16 | 1 |
+| 2.5 | Domain contracts | in review | docs/contracts/, docs/build/build-order.yaml | | 1 |
+| 3 | Test design and test data | not started | test-cases.md | | |
+| 4 | Task breakdown | not started | dev-plan.md | | |
+| 5 | Build order and contracts | not started | dev-plan.md | | |
+| 6 | Engineering | not started | dev-plan.md (task statuses) | | |
+| 7 | Test automation | not started | test-report.md | | |
+| 8 | Test execution and feature gate | not started | test-report.md, retrospective.md | | |
+
+## Revision history
+
+- Phase 1 rev 2 (2026-01-14): added an availability NFR; removed guest checkout from the MVP
+- Phase 1 rev 3 (2026-01-15): split US-003 into two stories. Approved.
+
+## Re-entries
+
+- none
 ```
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-PIPELINE: {Project name} · {Feature name}
-Started: {date}                               Rev: {N} (iteration count)
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  ✅ Phase 1 – Requirements Gathering         [APPROVED · 2025-01-15]
-  ✅ Phase 2 – System Analysis & Design       [APPROVED · 2025-01-16]
-  ✅ Phase 3 – Test Design & Test Data        [APPROVED · 2025-01-17]
-  ✅ Phase 4 – Task Breakdown                 [APPROVED · 2025-01-17]
-  ✅ Phase 5 – Software Orchestration         [APPROVED · 2025-01-18]
-  🔄 Phase 6a – Frontend Engineering         [IN REVIEW · revision 2]
-  🔄 Phase 6b – Backend Engineering          [IN REVIEW · revision 1]
-  ⬜ Phase 7  – Test Automation
-  ⬜ Phase 8  – Software Testing
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-⏸  GATE 6 — Awaiting human review of Phase 6a and 6b
-    Pending: FE revision 2 feedback · BE awaiting FE approval
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-```
 
-### Legend
+## Status values
 
-| Symbol | Meaning |
-|--------|---------|
-| ✅ | Phase approved by human — locked, cannot be changed without re-entry |
-| 🔄 | Phase deliverable presented — awaiting human review |
-| 🔁 | Phase being revised based on human feedback |
-| ⬜ | Phase not yet started |
-| ⏸  | Pipeline paused at a gate — nothing proceeds until human acts |
-| 🔴 | Phase blocked by a defect or dependency failure |
+| In the file | In the state block | Meaning |
+|---|---|---|
+| `not started` | ⬜ | Nothing written yet |
+| `in review` | 🔄 | Phases 1 to 5 and 8: the deliverable is presented and waits for the owner |
+| `revising` | 🔁 | The owner gave feedback; the artifact is being changed |
+| `approved` | ✅ | The owner approved; for Phases 1 to 5 the artifact says `status: approved` |
+| `in progress` | ▶ | Phases 6 and 7 only: tasks are being built; no owner gate |
+| `blocked` | 🔴 | Waiting on a re-opened earlier phase, or on a blocked task |
+| `skipped` | —— | Out of scope (Phase 2.5 for a single-domain system) |
+
+Phases 6 and 7 have no approval of their own. Phase 6 is `approved` when every engineering task
+is in `review`, Phase 7 when the automate-tests task is, and both simply follow `dev-plan.md`.
+Phase 8 is `in review` once the gate report is posted and `approved` when the owner has approved
+every task.
 
 ---
 
 ## State transition rules
 
 ```
-⬜ NOT STARTED
-  → 🔄 IN REVIEW       when: deliverable presented to human
-  
-🔄 IN REVIEW
-  → ✅ APPROVED         when: human types APPROVE
-  → 🔁 REVISING         when: human gives feedback
-  
-🔁 REVISING
-  → 🔄 IN REVIEW        when: revised deliverable presented
-  
-✅ APPROVED
-  → 🔴 BLOCKED          when: defect in later phase requires re-entry
-  
-🔴 BLOCKED
-  → 🔁 REVISING         when: rework begins
+not started
+  → in review        when: a planning deliverable is presented to the owner
+  → in progress      when: Phase 6 or 7 starts (orchestrator assigns the first task)
+
+in review
+  → approved         when: the owner types APPROVE (Phases 1 to 5), or approves every task (Phase 8)
+  → revising         when: the owner gives feedback, or rejects a task
+
+revising
+  → in review        when: the revised deliverable is presented
+
+approved
+  → blocked          when: a defect in a later phase requires re-entry
+
+blocked
+  → revising         when: rework begins
 ```
 
-**Approved phases are immutable** unless explicitly re-opened by the human.
-If Phase 8 finds a defect requiring design changes:
+**Approved phases are not changed** unless the owner re-opens them. If Phase 8 finds a defect
+that needs a design change:
 1. Identify which phase owns the decision that caused the defect
-2. Explicitly state: "This requires re-opening Phase N"
-3. Get human approval to re-open
-4. Change that phase to 🔴 BLOCKED
-5. All subsequent phases also revert to 🔴 BLOCKED
-6. Re-run from the re-opened phase forward
+2. State it: "This requires re-opening Phase N"
+3. Get the owner's approval to re-open
+4. Set that phase to `blocked`, and every later phase too; add a line under "Re-entries"
+5. A change to an approved artifact is a new version folder (`v1.1`): copy what still holds,
+   start a new `pipeline.md` there, and re-run from the re-opened phase forward
 
----
-
-## Revision tracking
-
-Each time a phase goes through a human feedback cycle, increment the revision counter.
-Track what changed:
-
-```
-Phase 1 — Revision history
-  Rev 1: Initial draft presented
-  Rev 2: Human feedback — added NFR for availability; removed guest checkout from MVP
-  Rev 3: Human feedback — split US-003 into two stories
-  APPROVED at Rev 3
-```
-
----
-
-## Phase 0 — Project register
-
-Before Phase 1 begins, capture the project register. This is set once and referenced
-throughout.
-
-```markdown
-## Project Register
-
-Project name:    {name}
-Feature:         {feature being built}
-Team:            BE: {name/role} · FE: {name/role} · QA: {name/role}
-Target stack:    Backend: NestJS (REST) · Frontend: React SPA (Vite) · DB: PostgreSQL
-Architecture:    {chosen style — set in Phase 2, left blank until then}
-Pipeline start:  {date}
-Target delivery: {date or sprint}
-Scope confirmed: {what's in scope}
-Out of scope:    {what's explicitly excluded}
-```
+A code bug that contradicts no approved artifact is not a re-entry: the owning task goes back to
+`doing` in the same plan (`references/defect-triage.md`).
 
 ---
 
 ## Cross-phase dependency log
 
-Track which outputs feed into which phases:
+Which outputs feed which phases:
 
 ```
-Phase 1 → Phase 2:  Story map, stories, NFRs, user flow
-Phase 1 → Phase 3:  Acceptance criteria per story
-Phase 2 → Phase 3:  API contracts, bounded contexts, ADRs
-Phase 2 → Phase 4:  Service map, technology choices
-Phase 3 → Phase 4:  TC list (each TC becomes a test task)
-Phase 4 → Phase 5:  Ordered task backlog
-Phase 5 → Phase 6a: API contract types, MSW handlers
-Phase 5 → Phase 6b: API contract types, DB schema
-Phase 3 → Phase 7:  TC-xxx list (each TC → automation task)
-Phase 7 → Phase 8:  Runnable test suite
-Phase 8 → Done:     Signed-off test execution report
+Phase 1   → Phase 2:   requirements.md (stories, NFRs, user flow), story map
+Phase 1   → Phase 3:   acceptance criteria per story
+Phase 2   → Phase 2.5: bounded contexts, service map, ADRs
+Phase 2   → Phase 3:   API contracts, bounded contexts, ADRs
+Phase 2   → Phase 4:   service map, docs/overview/tech-stack.md
+Phase 2.5 → Phase 4:   domain contracts (implementation.skill per domain), build-order.yaml
+Phase 3   → Phase 4:   test-cases.md (each task cites the cases it must make pass)
+Phase 4   → Phase 5:   dev-plan.md, draft
+Phase 5   → Phase 6:   dev-plan.md, approved (shared contracts, mock strategy, depends_on)
+Phase 3   → Phase 7:   the TC-E cases the last task automates
+Phase 7   → Phase 8:   the runnable suite and test-report.md
+Phase 8   → release:   the owner's approval of every task
 ```
 
-If a phase's input is not approved, the downstream phase **must not** begin.
-Flag the dependency blockage in the state block with 🔴.
+If a phase's input is not approved, the downstream phase **must not** begin. Show the
+dependency as `blocked` in `pipeline.md` and in the state block.

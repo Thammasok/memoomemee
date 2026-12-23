@@ -1,7 +1,13 @@
 # Phases Reference
 
 Each phase section defines: objective, specialist skill, inputs required, process steps,
-deliverable format, and the gate review checklist the human must approve before proceeding.
+deliverable format, and a checklist. For Phases 1 to 5 the checklist is a gate the owner
+approves before the next phase begins. For Phases 6 and 7 it is what the task gates and this
+skill verify, with no stop for the owner. Phase 8 ends with the feature gate, the owner's one
+review of the built feature.
+
+The deliverable formats below show the content each artifact must hold. The file it goes in,
+and its front matter, are in `SKILL.md` ("Project file structure").
 
 ---
 
@@ -114,9 +120,11 @@ Alternatives: …
 ### Technology Choices
 | Layer      | Technology | Rationale |
 |------------|------------|-----------|
-| Backend    | NestJS (REST)        | …         |
-| Frontend   | React SPA (Vite)     | …         |
-| Database   | PostgreSQL | …         |
+| Backend    | …          | …         |
+| Frontend   | …          | …         |
+| Database   | …          | …         |
+
+The approved choices are recorded in `docs/overview/tech-stack.md`, which every later phase reads.
 ```
 
 **Gate 2 checklist:**
@@ -158,7 +166,7 @@ Alternatives: …
 
 ### Test Cases
 
-#### TC-API-01: [Name]
+#### TC-A-001: [Name]
 Priority: P1
 Level: API
 Technique: Use Case / BVA
@@ -190,169 +198,169 @@ Test Data: | Field | Value | Why |
 
 ## Phase 4 — Task Breakdown
 
-**Objective:** Decompose the approved design into an ordered, sprint-ready engineering backlog.
+**Objective:** Decompose the approved design into the tasks of `dev-plan.md`, in the format
+`orchestrator` runs.
 
-**Skill:** This skill (orchestrator) — read `references/task-breakdown.md`.
+**Skill:** `skill-orchestrator` itself — read `references/task-breakdown.md`.
 
-**Inputs:** Approved Phase 1 (stories), Phase 2 (design), Phase 3 (TCs).
+**Inputs:** Approved Phase 1 (stories), Phase 2 (design, tech stack), Phase 2.5 (contracts, when
+it ran), Phase 3 (`test-cases.md`).
 
 **Process:**
 1. For each bounded context / service, create implementation tasks.
-2. Assign each task a type: `infra` | `schema` | `domain` | `api` | `ui` | `test`.
+2. Give each task the skill that builds it (`agent:`), from the task type and the contract's
+   `implementation.skill`.
 3. Identify dependencies between tasks (nothing builds on a missing foundation).
-4. Group into sprints based on dependency order.
-5. Assign story points and risk flags.
+4. Cite, in each task, the test cases of `test-cases.md` it must make pass, and write its unit
+   cases as the TDD contract.
+5. Add the last task: automate the end-to-end cases, owned by `software-tester-automation`.
 
-**Deliverable format:** See `references/task-breakdown.md`.
+**Deliverable:** `docs/features/{feature}/{version}/dev-plan.md` with `status: draft`, in the
+format of `../orchestrator/refs/dev-plan-format.md`.
 
 **Gate 4 checklist:**
 - [ ] Every story from Phase 1 has at least one implementation task
-- [ ] Every TC from Phase 3 has a corresponding automation task
+- [ ] Every TC from Phase 3 is cited by the task that automates it (TC-E by the last task)
+- [ ] Every `agent:` names an installed skill; no task spans two skills
 - [ ] Dependencies are explicit — no task references something not yet built
-- [ ] Sprint 1 = infrastructure + schema only (no feature code)
-- [ ] No task is larger than 3 days estimated
+- [ ] Foundation tasks (infrastructure, schema, shared types) come first and hold no feature code
+- [ ] No task is larger than `L`
 - [ ] Human agrees the breakdown is correct and complete
 
 ---
 
-## Phase 5 — Software Orchestration
+## Phase 5 — Build Order and Shared Contracts
 
-**Objective:** Define the exact build order, interface contracts between engineers, and
-parallel work streams so FE and BE can build concurrently without blocking each other.
+**Objective:** Define the exact build order, the interface contracts between tracks, and the
+mock strategy, so frontend and backend tasks can be built in either order without waiting on
+each other.
 
-**Skill:** This skill (orchestrator) — read `references/sw-orchestration.md`.
+**Skill:** `skill-orchestrator` itself — read `references/sw-orchestration.md`.
 
-**Inputs:** Approved Phase 4 task backlog.
+**Inputs:** The Phase 4 `dev-plan.md` (draft), the Phase 2 API contracts, the Phase 2.5 build
+order when there is one.
 
 **Process:**
-1. Define the API contract as a shared interface (NestJS DTOs → OpenAPI spec → generated client types).
-2. Split into parallel work streams: Backend track, Frontend track, Test track.
+1. Fix the API contract as one shared source of truth (a typed schema both sides generate from
+   or validate against, in the way `docs/overview/tech-stack.md` says).
+2. Order the tracks: backend, frontend, test.
 3. Identify the critical path (what blocks everything else).
-4. Define mock/stub strategy so FE can work before BE is complete.
-5. Define integration checkpoints (when FE + BE connect for the first time).
+4. Define the mock/stub strategy so UI tasks do not depend on unfinished API tasks.
+5. Name the integration checkpoint (the task after which the UI uses the real API).
+6. Make every task's `depends_on` agree with the above.
 
-**Deliverable format:** See `references/sw-orchestration.md`.
+**Deliverable:** a `## Build order and contracts` section in `dev-plan.md` (format:
+`references/sw-orchestration.md`). When the owner approves, the plan becomes
+`status: approved`, gets its row in `docs/todo.md`, and is committed.
 
 **Gate 5 checklist:**
 - [ ] API contracts are fully typed (request + response + error shapes)
-- [ ] Frontend mock strategy defined (MSW handlers match API contract)
-- [ ] Backend and frontend tracks are independent — no blocking dependency
-- [ ] Integration checkpoint defined (which task triggers FE+BE connect)
-- [ ] Test track has tasks scheduled throughout (not just at the end)
-- [ ] Human agrees the parallel plan is executable
+- [ ] Frontend mock strategy defined (the mocks match the API contract)
+- [ ] No UI task depends on an API task except through the integration checkpoint
+- [ ] Integration checkpoint defined (which task connects UI and API)
+- [ ] `depends_on` of every task matches the build order; the graph has no cycle
+- [ ] Human agrees the plan is executable
 
 ---
 
-## Phase 6 — Engineering (Frontend + Backend)
+## Phase 6 — Engineering
 
-**Objective:** Implement the approved design following specialist skill patterns.
+**Objective:** Build every task of the approved plan, test-first.
 
-**Parallel execution:** Phase 6a (Frontend) and 6b (Backend) run simultaneously.
-Each is gated independently — both must reach APPROVED before Phase 7 begins.
+**Who runs it:** `orchestrator` (its pipeline loop), which assigns each task to the skill in its
+`agent:` line: `web-developer`, `software-engineer-backend`, `ai-engineer`, `devops-engineer`, or
+the engineering skill installed for another stack. Each skill follows its own instructions and
+the project's `docs/overview/tech-stack.md`; no library or pattern is prescribed here.
 
-### Phase 6a — Frontend Engineering
+**There is no owner gate.** A task that passes its task gate moves to `review` and the next one
+starts. The owner is asked only when a task is blocked. The lists below are what "done" means
+for a task; the engineering skill checks them before it reports, and the feature gate report
+gives the owner the evidence.
 
-**Skill:** `web-developer`
+**A UI task is done when:**
+- [ ] Its acceptance criteria are implemented, per `ux-design.md` when there is one
+- [ ] Forms validate every field as the cited test cases specify
+- [ ] Loading, error, and empty states are handled
+- [ ] API types come from the shared contract, not from hand-written copies
+- [ ] Every interactive element is reachable by keyboard
 
-**Inputs:** Phase 5 API contract (OpenAPI-generated client types), MSW mock strategy,
-Phase 3 TCs for UI.
+**A backend task is done when:**
+- [ ] Its endpoints match the Phase 5 contract (and the domain contract, when there is one)
+- [ ] Domain logic has unit tests with no I/O
+- [ ] The published contract (OpenAPI, schema, event definitions) is regenerated when it changed
+- [ ] Every protected endpoint checks authentication and authorization
+- [ ] Logs and traces follow the project's observability rule
 
-**Process:**
-1. Build routes with React Router; code-split at the route level.
-2. Fetch through TanStack Query using the client types generated from the NestJS OpenAPI spec.
-3. Implement forms with React Hook Form + Zod validation matching AC.
-4. Point TanStack Query at MSW mocks initially; swap to the real API at the integration checkpoint.
-5. Ensure all components pass accessibility checklist (WCAG 2.1 AA).
-
-**Gate 6a checklist:**
-- [ ] All UI acceptance criteria implemented
-- [ ] Forms validate all fields per TC specs
-- [ ] Loading, error, and empty states all handled
-- [ ] No TypeScript `any`; API types come from the generated client, not hand-written
-- [ ] Accessibility: all interactive elements keyboard-navigable
-- [ ] Human reviews UI and agrees it matches requirements
-
-### Phase 6b — Backend Engineering
-
-**Skill:** `software-engineer-backend`
-
-**Inputs:** Phase 5 API contract, DB schema from Phase 4, Phase 3 TCs for API.
-
-**Process:**
-1. Implement the Nest module: providers for business logic, no I/O in domain services.
-2. Implement the data layer with Drizzle; metric logic belongs in SQL views, not TypeScript.
-3. Implement controllers + DTOs, decorated with `@nestjs/swagger` so the OpenAPI spec stays current.
-4. Add validation (class-validator), guards, and rate limiting.
-5. Add observability (structured pino logs, per-run/per-project counters).
-
-**Gate 6b checklist:**
-- [ ] All API endpoints implemented per Phase 5 contract
-- [ ] All domain logic has unit tests (mocked providers, no I/O)
-- [ ] OpenAPI spec regenerated and the web client types updated
-- [ ] Auth guard on every protected endpoint
-- [ ] Observability: every handler emits a trace span
-- [ ] Human reviews code and agrees it matches design
+**An infrastructure task is done when:**
+- [ ] The pipeline, image or environment it adds runs green from a clean checkout
+- [ ] Secrets are referenced, never committed
+- [ ] The runbook in `docs/overview/runbooks/` is updated when operations changed
 
 ---
 
 ## Phase 7 — Test Automation
 
-**Objective:** Turn every TC-xxx from Phase 3 into runnable automated test code.
+**Objective:** Every test case of Phase 3 has a runnable automated test.
 
-**Skill:** `software-tester-automation`
+**Skill:** `software-tester-automation`, as the plan's last task. The engineering tasks have
+already automated the unit, integration, API and component cases they cite; this task automates
+the end-to-end cases and anything the others left.
 
-**Inputs:** Approved Phase 3 TCs, Phase 6 implemented code.
+**Inputs:** Approved `test-cases.md`, the code of Phase 6.
 
 **Process:**
-1. Implement unit tests (Vitest) for all unit-level TCs.
-2. Implement backend component tests (testcontainers) for repository TCs.
-3. Implement Bruno `.bru` files for all API TCs.
-4. Implement RTL component tests for all frontend TCs.
-5. Implement Playwright E2E for all P1 E2E TCs.
-6. Run full suite — all tests must be green before gate.
+1. Automate the TC-E cases with the end-to-end tool in `docs/overview/tech-stack.md`.
+2. Check the mapping: every TC id appears in a test title; automate what is missing.
+3. Run the full suite of the test-gate rule. This task's gate is the full suite, not the task gate.
+4. Write `test-report.md` with pass/fail per TC id and the numbers of the run.
 
-**Gate 7 checklist:**
-- [ ] Every TC-xxx has a corresponding automated test
-- [ ] All tests green locally and in CI
-- [ ] TC-IDs present in test names
-- [ ] No hardcoded IDs — all use factories
-- [ ] Side effects asserted (DB state, events, headers)
-- [ ] Human reviews test output (coverage report + CI run)
+**No owner gate. The task moves to `review` when:**
+- [ ] Every TC-xxx has a corresponding automated test, or a line in the report saying why not
+- [ ] The full suite is green on `HEAD`
+- [ ] TC ids are present in test names
+- [ ] No hardcoded ids — tests build their data
+- [ ] Side effects are asserted (database state, events, headers)
 
 ---
 
-## Phase 8 — Software Testing (Execution & Sign-off)
+## Phase 8 — Test Execution and the Feature Gate
 
-**Objective:** Execute the test suite, triage defects, and reach sign-off.
+**Objective:** Judge the built feature from evidence, and put it in front of the owner once.
 
-**Skill:** `software-tester-design` (execution mode) + `software-tester-automation`
+**Skill:** `software-tester-execution`, then `orchestrator` for the feature gate.
 
-**Inputs:** Approved Phase 7 automated suite, full system running in staging.
+**Inputs:** Every task in `review`; `test-cases.md`; `test-report.md` from Phase 7; the domain
+contracts when there are any; an environment the full system runs in.
 
 **Process:**
-1. Run full automated suite against staging.
-2. Conduct exploratory testing on P1 flows.
-3. Run accessibility audit (axe).
-4. Triage any failures — read `references/defect-triage.md`.
-5. Fix defects → re-run affected TCs → document results.
-6. Produce test execution report.
+1. Run the full automated suite and record a result per TC.
+2. Conduct exploratory testing on the P1 flows and on areas with thin automated coverage.
+3. Run the accessibility audit when the feature has screens.
+4. Compare measured values with the NFRs and the contracts' SLAs.
+5. Triage any failure — read `references/defect-triage.md`. A defect goes back to the task that
+   owns the code; the affected TCs are re-run after the fix.
+6. Write the verdict into `test-report.md`: PASS, PASS WITH CONDITIONS or FAIL.
+7. On PASS or PASS WITH CONDITIONS, hand over to `orchestrator` for the feature gate: the full
+   suite on `HEAD`, the retrospective, the gate report. Then stop.
 
-**Gate 8 checklist (Definition of Done):**
+**Before the gate report is posted:**
 - [ ] All P1 tests pass
-- [ ] All P2 tests pass (or have accepted deferrals with rationale)
+- [ ] All P2 tests pass (or have deferrals the owner accepted, with rationale)
 - [ ] Zero open P1 defects
-- [ ] Accessibility audit passes WCAG 2.1 AA
-- [ ] Test execution report signed off
-- [ ] Human gives final APPROVE → feature is Done
+- [ ] Accessibility audit passes WCAG 2.1 AA, when the feature has screens
+- [ ] The verdict and its conditions are in `test-report.md`
+
+**The gate itself is the owner's:** `approve`, `approve T-XXX` or `reject T-XXX: <notes>`, as
+the test-gate rule says. Approval of the last task releases the feature.
 
 ---
 
 ## Re-entry rules
 
 If a defect found in Phase 8 requires code changes:
-- Severity P1 → re-enter Phase 6 (rework) → re-run Phase 7 → re-run Phase 8
-- Severity P2 → log as tech debt task; may defer to next sprint with human approval
-- Design flaw (wrong behaviour, not a bug) → re-enter Phase 1 or 2 depending on scope
-- Test gap found → re-enter Phase 3 → update Phase 7
+- Severity P1 → the owning task returns to `doing` in the same plan → its task gate → re-run the affected TCs and the full suite
+- Severity P2 → fix the same way, or defer as a new task in a later plan version with the owner's approval
+- Design flaw (wrong behaviour, not a bug) → re-enter Phase 1 or 2 depending on scope: a new version folder
+- Test gap found → add the case to a new version of `test-cases.md`, automate it, re-run Phase 8
 
-Always document the re-entry reason and update the pipeline state block.
+Always write the re-entry reason under "Re-entries" in `pipeline.md` in the same turn.
