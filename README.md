@@ -138,6 +138,7 @@ The specialists:
 | `domain-contract-designer` | Stack-agnostic domain contracts and a build order |
 | `orchestrator` | Assign `dev-plan.md` tasks, track status, run the feature gate, release |
 | `software-engineer-backend` | Node.js / TypeScript server-side work |
+| `rust-backend-engineer` | Rust server-side work: Axum / Actix-web, SQLx, Tokio |
 | `web-developer` | React web apps in TypeScript: Vite SPAs, Next.js (App and Pages Router), React Router / Remix, TanStack Start, Astro islands |
 | `ai-engineer` | LLM apps: prompts, RAG, agents, evals, serving |
 | `devops-engineer` | Containers, CI/CD, infrastructure, observability |
@@ -165,7 +166,7 @@ discovery, is optional: it is for an idea that is not yet clear enough to plan.
   `dev-plan.md` with the tasks and their TDD test cases. It starts from the discovery brief when
   there is one, and still checks it, questions it and advises before writing requirements. The owner approves each artifact before the next phase starts.
 - **Development** (`develop`). `orchestrator` takes the approved dev plan and assigns each ready task to an
-  engineering skill (`software-engineer-backend`, `web-developer`, `ai-engineer`,
+  engineering skill (`software-engineer-backend`, `rust-backend-engineer`, `web-developer`, `ai-engineer`,
   `devops-engineer`), which develops it test-first. A task ends with its task gate: the checks and
   the tests for the change. A green task moves to `review` and the next task starts, with no stop
   for review in between. The last task, owned by `software-tester-automation`, runs the full suite.

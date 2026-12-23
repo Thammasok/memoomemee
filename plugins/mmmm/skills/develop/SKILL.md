@@ -39,7 +39,7 @@ If every task of the plan is already in `review` or `done`, development is finis
 | Situation | Hand over to |
 |---|---|
 | A dev plan with tasks (the default) | `orchestrator`: it shows the status dashboard, assigns each ready task to the skill the task names, and moves a task to `review` when its task gate is green |
-| A one-off fix or refactor with no plan | The engineering skill for that code (`software-engineer-backend`, `web-developer`, `ai-engineer`, `devops-engineer`), with the full suite as its gate, as the project's test-gate rule says |
+| A one-off fix or refactor with no plan | The engineering skill for that code (`software-engineer-backend`, `rust-backend-engineer`, `web-developer`, `ai-engineer`, `devops-engineer`), with the full suite as its gate, as the project's test-gate rule says |
 
 Tell the owner in two lines which plan was found and how many tasks are in each status. Then load
 `orchestrator` (in Claude Code with the Skill tool; in other agents open

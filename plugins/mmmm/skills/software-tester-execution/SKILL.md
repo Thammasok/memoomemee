@@ -200,7 +200,7 @@ Deliver signed report to `skill-orchestrator` to close Phase 8 gate.
 Deliver report with explicit acceptance sign-off from a named decision maker.
 
 **FAIL** — Any P1 defect open or unresolved SLA breach. Do not advance.
-Route failed TCs back to `software-engineer-backend` / `web-developer` via defect register.
+Route failed TCs back to the engineering skill that owns the code (`software-engineer-backend`, `rust-backend-engineer`, `web-developer`) via defect register.
 After fixes are deployed, re-run only the affected TCs (targeted regression).
 
 ---

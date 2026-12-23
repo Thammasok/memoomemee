@@ -37,7 +37,7 @@ review are the same as in the ordinary route.
 | 3 | Test design and test data | `software-tester-design` | `test-cases.md` | Owner, Gate 3 |
 | 4 | Task breakdown | this skill (`references/task-breakdown.md`) | `dev-plan.md`, as `draft` | Owner, Gate 4 |
 | 5 | Build order and shared contracts | this skill (`references/sw-orchestration.md`) | the "Build order and contracts" section of `dev-plan.md`; the plan becomes `approved` | Owner, Gate 5 |
-| 6 | Engineering | `orchestrator`, which assigns each task to the skill it names (`web-developer`, `software-engineer-backend`, `ai-engineer`, `devops-engineer`) | code and tests; task statuses in `dev-plan.md` | Nobody: a green task gate moves a task to `review` |
+| 6 | Engineering | `orchestrator`, which assigns each task to the skill it names (`web-developer`, `software-engineer-backend`, `rust-backend-engineer`, `ai-engineer`, `devops-engineer`) | code and tests; task statuses in `dev-plan.md` | Nobody: a green task gate moves a task to `review` |
 | 7 | Test automation | `software-tester-automation` (the plan's last task) | end-to-end specs, `test-report.md` | Nobody: its gate is the full suite |
 | 8 | Test execution, then the feature gate | `software-tester-execution`, then `orchestrator` | verdict in `test-report.md`, `retrospective.md`, the gate report | Owner, once: `approve` or `reject T-XXX` |
 
@@ -190,8 +190,9 @@ When Phase 2.5 applies, invoke `domain-contract-designer` with the Phase 2 outpu
 
 **Stack-routing rule** — Phase 4 reads `implementation.skill` from each contract and writes it
 as the `agent:` of that domain's tasks in `dev-plan.md`, which is how Phase 6 reaches the correct
-engineering skill. For application code this plugin ships two:
+engineering skill. For application code this plugin ships three:
 - `software-engineer-backend` → domains with `implementation.stack: node` / `typescript`
+- `rust-backend-engineer` → domains with `implementation.stack: rust`
 - `web-developer` → a React web app: Vite SPA, Next.js, React Router / Remix, TanStack Start or Astro
 
 Which library, version and command each of them uses comes from `docs/overview/tech-stack.md`

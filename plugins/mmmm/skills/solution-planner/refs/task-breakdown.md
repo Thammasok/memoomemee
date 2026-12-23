@@ -64,6 +64,7 @@ of when to assign each one is in `SKILL.md`, Phase 4.
 | `agent:` | Assign when |
 |---|---|
 | `software-engineer-backend` | Server-side code: models, services, APIs, migrations |
+| `rust-backend-engineer` | The same server-side code when the backend is Rust |
 | `web-developer` | The React web app: routes, views, components |
 | `ai-engineer` | Prompts, retrieval, agent loops, evals |
 | `devops-engineer` | Containers, CI/CD, infrastructure |
