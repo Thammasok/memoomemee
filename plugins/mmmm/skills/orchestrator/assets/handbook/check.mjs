@@ -9,7 +9,7 @@ import { build, write } from './build.mjs'
 import { HANDBOOK, plans, todo } from './lib/repo.mjs'
 
 const STRICT = process.argv.includes('--strict')
-const { pages, problems, features } = await build()
+const { pages, problems, features, warnings: drawn } = await build()
 const warnings = []
 
 if (!problems.length) {
@@ -31,6 +31,7 @@ if (!problems.length) {
 }
 
 if (STRICT) problems.push(...warnings.splice(0))
+warnings.push(...drawn)
 for (const w of warnings) console.log(`warn   ${w}`)
 for (const p of problems) console.error(`error  ${p}`)
 if (problems.length) {

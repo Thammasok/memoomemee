@@ -10,7 +10,7 @@ what changed from the version before. Open `index.html`, or run `node docs/handb
 |---|---|---|
 | `index.<lang>.html` | Every finished feature version, and every release tag with its plan and its architecture version | `content/features/`, `content/releases.mjs` |
 | `product.<lang>.html` | The product for its owner: the problem, where the user works, the goals against what shipped, the promises, what is out of scope, the open questions | `content/product.mjs`, written from the project's brief |
-| `architecture.<lang>.html` | The whole system, one section per architecture version: a diagram, a change ledger, the releases inside it | `content/architecture.mjs` |
+| `architecture.<lang>.html` | The whole system, one section per architecture version: a diagram of what the version changed, a change ledger, the plans and releases inside it | `content/architecture.mjs` |
 | `features/<feature>.<lang>.html` | One feature, one tab per plan version: summary, development documents, change ledger, diagrams, 8 detail sections, the plan's ADRs, fixes | `content/features/<feature>.mjs` |
 | `stack.<lang>.html` | The tech stack by section, why each piece is there, the dependency changes of every release, every dependency at HEAD | read from `docs/overview/tech-stack.md` and the `package.json` files at HEAD and at every tag; `content/stack.mjs` adds the reasons |
 | `adr.<lang>.html` | Every ADR of every plan, searchable, with whether it still holds | read from the decision tables of each `design.md`; `content/adr-status.mjs` holds the ones that changed |
@@ -25,9 +25,10 @@ node docs/handbook/serve.mjs    # serve docs/ on 127.0.0.1 for the document prev
 ```
 
 No dependencies and no network at build time. The generated HTML is committed, so the handbook
-opens from a checkout without a build. In the browser, a diagram or a document preview loads
-Mermaid, marked and DOMPurify from jsDelivr (versions pinned in `CDN` in `build.mjs`); without a
-network a diagram shows its source text, and a document link opens the file itself.
+opens from a checkout without a build. Diagrams are SVG drawn at build time (`lib/diagrams.mjs`),
+so they need no network. Only the preview of a development document loads marked, DOMPurify and
+Mermaid from jsDelivr (versions pinned in `CDN` in `build.mjs`); without a network the link opens
+the file itself.
 
 The stack page reads npm manifests only. In a project with another package manager it shows
 `docs/overview/tech-stack.md` and `content/stack.mjs`, and no dependency history.
@@ -68,8 +69,8 @@ export default {
         limits: ['added', ['...']],
         tests: ['added', ['...']],
       },
-      diagrams: [                     // Mermaid source; optional
-        { title: 'Splitting a bill', caption: 'Who owes what.', mermaid: 'flowchart TD\n  A[Bill] --> B{Even split?}' },
+      diagrams: [                     // optional; see "Diagrams"
+        { id: 'sb10-er', kind: 'er', title: 'Bill data', caption: 'One new table.', spec: { /* ... */ } },
       ],
     },
   ],
@@ -87,10 +88,61 @@ export default {
   with the error code where the outcome is an API answer. **Decisions** lists the plan's ADR ids,
   one line each. **Limits** lists what the version does not do and the findings left open.
   **Tests** names the levels that cover it and anything left uncovered.
-- A diagram earns its place when the feature has tables (`erDiagram`), a transaction or a call out
-  (`sequenceDiagram`), a rule with several outcomes (`flowchart`) or states (`stateDiagram-v2`).
-  At most 9 nodes, plain words in the boxes, business conditions only. A UI-only feature may have none.
 - Counts (tables, endpoints, modules) come from the code, never from memory.
+
+## Diagrams
+
+A diagram is `{ id, kind, title, caption, spec }`. `id` is unique in the handbook. `spec` is an
+object, or a function of the page language that returns one; a text inside it may be one entry per
+language, as anywhere else. Coordinates are on a 4px grid. `status` on a box, a field, a line or a
+message is `added`, `changed` or `removed`: in a later version, mark only what that version changed.
+
+| `kind` | Use it when the feature has | `spec` |
+|---|---|---|
+| `er` | tables | `{ width, height, entities: [{ id, x, y, w, name, tag?, status?, fields: [[name, type, status?]] }], rels: [{ points: [[x, y], ...], fromCard?, toCard?, label?, labelAt?, status? }] }`. A field name starts with `#` for a primary key and `→` for a foreign key. |
+| `sequence` | a transaction, locking or a call out | `{ actors: [{ id, label, sub?, focal? }], steps: [...] }`, laid out automatically. A step is a message `{ from, to, label, kind?: 'call' \| 'return' \| 'async' \| 'success', status? }`, a note `{ note, over: [actor, actor] }`, or a frame `{ frame: 'alt' \| 'opt' \| 'loop', guard, over, steps, elseGuard?, elseSteps? }`. |
+| `graph` | states, or a rule with several outcomes | `{ width, height, nodes: [{ id, x, y, w, h?, label, sub?, kind: 'state' \| 'start' \| 'end' \| 'decision' \| 'error' \| 'ok', status? }], edges: [{ points, label?, labelAt?, labelAnchor?, status?, dashed? }] }` |
+
+A flowchart of more than a few steps uses `flowChain` instead of hand-placed nodes:
+
+```js
+import { flowChain } from '../../lib/flow.mjs'
+// each step: [question, label of the side branch, side box, label of the way down]
+spec: (lang) => flowChain(lang, [
+  ['Owned?', 'no', '404 not_found', 'yes'],
+  ['Has trades?', 'yes', '409 portfolio_not_empty', 'no'],
+], 'delete the portfolio', 'Undo restores it'),
+```
+
+- A flowchart shows business conditions only: what is allowed, refused, counted or flagged, and
+  how a figure is computed. Plain words in the boxes; an HTTP code where the outcome is an API answer.
+- Labels on lines are short (2 to 3 words). The build warns when a label is wider than its box,
+  when a box is off the grid and when a diagram has too many boxes to read.
+- A UI-only feature may have no diagram.
+
+### The system diagram
+
+`content/architecture.mjs` holds one layout for every architecture version, so a component stays
+in the same place from version to version and the page can draw what each version changed:
+
+```js
+export const components = [   // in: the version it appears in; out: the version it is gone from
+  { id: 'web', in: 'A1', label: 'Web app', sub: 'React', pos: [260, 300], size: [150, 60],
+    at: { A2: { tag: 'reports errors' } } },            // a label, sub or tag that changes in a version
+  { id: 'api', in: 'A1', label: 'API', sub: 'Fastify', pos: [520, 300], size: [150, 60] },
+]
+export const connections = [  // fromSide / toSide: left | right | top | bottom; variant: 'dashed'
+  { id: 'call', in: 'A1', from: 'web', to: 'api', label: 'HTTPS' },
+]
+export const boundaries = [   // a dashed frame around components
+  { id: 'cloud', in: 'A1', label: 'Hosting', wraps: ['web', 'api'] },
+]
+```
+
+Each version's section shows the system at that version: what it added is green with `+`, what it
+changed carries `Δ`, and what it removed stays in place, grey and dashed. When several lines leave
+one side of a box, give them `order` (1 is the leftmost); lines that run side by side get their
+own `midX` or `midY`, and a label that lands on another line is moved with `labelAt`.
 
 ## Keeping it current
 
@@ -111,7 +163,8 @@ with no version on its feature page is unfinished: `check.mjs` warns about it, a
 3. **Architecture.** Did a whole component, an outside system, a background job or the hosting
    change? If not, add a line for this plan to the `releases` of the current version in
    `content/architecture.mjs` (a plan that changes no structure says so). If so, add a version:
-   its diagram of the system as it now is, and a ledger of what was added, changed and removed.
+   `in: '<id>'` on what it adds, `out: '<id>'` on what it removes, `at: { <id>: {...} }` on what it
+   changes, and a ledger of what was added, changed and removed.
 4. **ADR status.** Read the plan's ADRs and the diff against the earlier ones. When the plan
    replaces, changes or removes an earlier decision, of this feature or another, add that ADR to
    `content/adr-status.mjs`. This needs no new approval: the owner approved the deciding ADR and

@@ -60,6 +60,8 @@ the project, which may change it:
 | `assets/handbook/check.mjs` | `docs/handbook/check.mjs` | Builds, then checks links and what is released but not described |
 | `assets/handbook/serve.mjs` | `docs/handbook/serve.mjs` | Serves `docs/` on loopback for the document previews |
 | `assets/handbook/lib/repo.mjs` | `docs/handbook/lib/repo.mjs` | Reads the plans, `docs/todo.md`, the ADRs, the tech stack, the tags and the dependencies |
+| `assets/handbook/lib/diagrams.mjs` | `docs/handbook/lib/diagrams.mjs` | Draws the SVG diagrams: tables, sequences, state machines and flowcharts, the system |
+| `assets/handbook/lib/flow.mjs` | `docs/handbook/lib/flow.mjs` | Lays out a vertical decision chain for a flowchart |
 | `assets/handbook/content/site.mjs` | `docs/handbook/content/site.mjs` | The project's name and languages |
 | `assets/handbook/content/releases.mjs` | `docs/handbook/content/releases.mjs` | Every release tag |
 | `assets/handbook/content/product.mjs` | `docs/handbook/content/product.mjs` | The product overview |
@@ -72,7 +74,8 @@ Then, for this project:
 1. Set the name and the languages in `content/site.mjs`.
 2. Write `content/product.mjs` from the project's own brief and requirements. Leave out a section
    the sources say nothing about; never invent a goal or a promise.
-3. Write the first architecture version in `content/architecture.mjs` from the code as released.
+3. Write the first architecture version in `content/architecture.mjs` from the code as it is: the
+   components, their connections and the boundaries around them, placed once on a 4px grid.
 4. Write the feature page of the plan in hand, and add a row to `content/releases.mjs` for every
    existing tag. Plans that were `done` before the handbook existed get a page only when the owner
    asks: `check.mjs` lists them as warnings until then.

@@ -6,11 +6,12 @@
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { er, sequence, graph, archDelta, textWidth } from './lib/diagrams.mjs'
 import { HANDBOOK, ROOT, TAGS, ADR_STATUSES, byVersion, remote, plans, todo, adrs, techStack, npmDeps } from './lib/repo.mjs'
 
 const SECTIONS = ['overview', 'rules', 'data', 'api', 'screens', 'decisions', 'limits', 'tests']
 const KINDS = ['added', 'changed', 'removed', 'same']
-// Pinned libraries, loaded in the browser only when a document is previewed or a diagram is drawn.
+// Pinned libraries, loaded in the browser only when a development document is previewed.
 const CDN = {
   marked: 'https://cdn.jsdelivr.net/npm/marked@18.4.2/lib/marked.esm.js',
   purify: 'https://cdn.jsdelivr.net/npm/dompurify@3.5.2/dist/purify.es.mjs',
@@ -27,7 +28,7 @@ const UI = {
     kinds: { added: 'Added', changed: 'Changed', removed: 'Removed', same: 'Same' },
     sections: { overview: 'Overview', rules: 'Business rules', data: 'Data', api: 'API', screens: 'Screens', decisions: 'Decisions', limits: 'Limits and findings', tests: 'Tests' },
     archIntro: 'The whole system, one section per architecture version. A new version starts with the plan that changed a whole component, an outside system, a background job or the hosting.',
-    archReleases: 'Plans and releases in this version', planOrTag: 'Plan or tag', since: 'Since',
+    archLegend: 'What changed from the version before is marked; grey dashed is what was removed.', archReleases: 'Plans and releases in this version', planOrTag: 'Plan or tag', since: 'Since',
     problem: 'The problem', who: 'Who it is for', not: 'What it is not', surfaces: 'Where the user works', surface: 'Page or entry point', does: 'What you do there', concepts: 'Key concepts', concept: 'Concept', meaning: 'Meaning',
     goals: 'Goals against what shipped', goal: 'Goal', status: 'Status', note: 'Note', goalStatus: { done: 'Done', partial: 'Partly', open: 'Not yet' },
     promises: 'What the product promises', outOfScope: 'Out of scope', questions: 'Open questions', question: 'Question', answer: 'Answer', stillOpen: "Still open: the owner's to decide", sources: 'Sources',
@@ -48,7 +49,7 @@ const UI = {
     kinds: { added: 'เพิ่ม', changed: 'เปลี่ยน', removed: 'ลบ', same: 'เหมือนเดิม' },
     sections: { overview: 'ภาพรวม', rules: 'กฎทางธุรกิจ', data: 'ข้อมูล', api: 'API', screens: 'หน้าจอ', decisions: 'การตัดสินใจ', limits: 'ข้อจำกัดและ finding', tests: 'การทดสอบ' },
     archIntro: 'ทั้งระบบ หนึ่งหัวข้อต่อหนึ่งเวอร์ชันของสถาปัตยกรรม เวอร์ชันใหม่เริ่มที่แผนที่เปลี่ยน component ทั้งตัว ระบบภายนอก งานเบื้องหลัง หรือ hosting',
-    archReleases: 'แผนและ release ในเวอร์ชันนี้', planOrTag: 'แผนหรือ tag', since: 'ตั้งแต่',
+    archLegend: 'สิ่งที่เปลี่ยนจากเวอร์ชันก่อนมีเครื่องหมายกำกับ เส้นประสีเทาคือสิ่งที่ถูกลบ', archReleases: 'แผนและ release ในเวอร์ชันนี้', planOrTag: 'แผนหรือ tag', since: 'ตั้งแต่',
     problem: 'ปัญหาที่แก้', who: 'สำหรับใคร', not: 'สิ่งที่ไม่ใช่', surfaces: 'จุดที่ผู้ใช้ทำงาน', surface: 'หน้าหรือจุดเข้าใช้', does: 'ทำอะไรได้', concepts: 'แนวคิดหลัก', concept: 'แนวคิด', meaning: 'ความหมาย',
     goals: 'เป้าหมายเทียบกับที่ทำแล้ว', goal: 'เป้าหมาย', status: 'สถานะ', note: 'หมายเหตุ', goalStatus: { done: 'ทำแล้ว', partial: 'ทำบางส่วน', open: 'ยังไม่ทำ' },
     promises: 'สิ่งที่ผลิตภัณฑ์รับประกัน', outOfScope: 'นอกขอบเขต', questions: 'คำถามที่ยังเปิดอยู่', question: 'คำถาม', answer: 'คำตอบ', stillOpen: 'ยังเปิดอยู่: รอ owner ตัดสิน', sources: 'ที่มา',
@@ -104,6 +105,7 @@ th{font-size:.75rem;color:var(--muted);font-weight:600;background:var(--soft);wh
 a.card{text-decoration:none;color:var(--ink);display:block}a.card:hover{border-color:var(--ink)}
 figure{margin:1rem 0 1.8rem;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:1rem}
 figcaption{font-size:.85rem;color:var(--muted);margin-top:.6rem}figcaption b{color:var(--ink)}
+figure:has(svg){background:#f9fbfb}figure svg{display:block;width:100%;height:auto}figure:has(svg) figcaption{color:#56676a}figure:has(svg) figcaption b{color:#090b0c}
 pre.mermaid{margin:0;overflow-x:auto;font-size:.8rem}pre.mermaid[data-processed]{text-align:center}
 .docs{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;font-size:.85rem;margin:.2rem 0 1rem}td .docs{margin:0}
 .doc{display:inline-flex;border:1px solid var(--rule);border-radius:4px;background:var(--panel);overflow:hidden}
@@ -137,7 +139,9 @@ export async function build({ only } = {}) {
   const site = { name: 'Handbook', languages: ['en'], ...(await load('content/site.mjs')).default }
   const LANGS = site.languages
   const releases = (await load('content/releases.mjs')).default ?? []
-  const architecture = (await load('content/architecture.mjs')).default ?? []
+  const archMod = await load('content/architecture.mjs')
+  const architecture = archMod.default ?? []
+  const SYSTEM = { components: archMod.components ?? [], connections: archMod.connections ?? [], boundaries: archMod.boundaries ?? [] }
   const product = await load('content/product.mjs')
   const stack = await load('content/stack.mjs')
   const adrStatus = (await load('content/adr-status.mjs')).default ?? {}
@@ -181,6 +185,22 @@ export async function build({ only } = {}) {
     }
     for (const h of f.history ?? []) if (h.tag && !tagOf.has(h.tag)) problem(`${where}: history names ${h.tag}, which is not in content/releases.mjs`)
   }
+  const warnings = []
+  const archIds = architecture.map((a) => a.id)
+  for (const kind of ['components', 'connections', 'boundaries']) for (const x of SYSTEM[kind]) {
+    if (!archIds.includes(x.in)) problem(`content/architecture.mjs: ${kind} "${x.id}" starts in ${x.in}, which is not an architecture version`)
+    if (x.out && !archIds.includes(x.out)) problem(`content/architecture.mjs: ${kind} "${x.id}" ends in ${x.out}, which is not an architecture version`)
+  }
+  const compIds = new Set(SYSTEM.components.map((c) => c.id))
+  for (const c of SYSTEM.connections) for (const end of [c.from, c.to]) if (!compIds.has(end)) problem(`content/architecture.mjs: connection "${c.id}" names "${end}", which is not a component`)
+  const diagramIds = new Set()
+  for (const f of features) for (const v of f.versions ?? []) for (const d of v.diagrams ?? []) {
+    const where = `content/features/${f.slug}.mjs: diagram ${d.id ?? '(no id)'}`
+    if (!d.id || diagramIds.has(d.id)) problem(`${where} needs an id that no other diagram has`)
+    diagramIds.add(d.id)
+    if (!['er', 'sequence', 'graph'].includes(d.kind)) problem(`${where} has kind ${d.kind}; use er, sequence or graph`)
+    if (typeof d.spec !== 'function' && typeof d.spec !== 'object') problem(`${where} has no spec`)
+  }
   for (const a of architecture) if (a.tag && !tagOf.has(a.tag)) problem(`content/architecture.mjs: ${a.id} names ${a.tag}, which is not in content/releases.mjs`)
   for (const [key, s] of Object.entries(adrStatus)) {
     if (!adrKeys.has(key)) problem(`content/adr-status.mjs: ${key} is not an ADR in any design.md`)
@@ -208,7 +228,72 @@ export async function build({ only } = {}) {
       ? `<div class="scroll"><table class="${cls}"><thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
       : `<p class="muted">${esc(ui.none)}</p>`
     const list = (items) => (items?.length ? `<ul>${items.map((i) => `<li>${T(i)}</li>`).join('')}</ul>` : '')
-    const diagram = (source, caption) => `<figure><pre class="mermaid">${esc(t(source))}</pre>${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`
+    // A text inside a diagram spec may also be { <lang>: '...' }: pick this page's language.
+    const localize = (x) => Array.isArray(x) ? x.map(localize)
+      : x && typeof x === 'object' ? (Object.keys(x).length && Object.keys(x).every((k) => LANGS.includes(k)) && Object.values(x).every((v) => typeof v === 'string') ? t(x) : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, localize(v)])))
+      : x
+    const figure = (id, svg, caption) => `<figure id="${esc(id)}"><div class="scroll">${svg}</div>${caption ? `<figcaption>${caption}</figcaption>` : ''}</figure>`
+    function diagram(d, where) {
+      let svg
+      try {
+        const spec = { ...localize(typeof d.spec === 'function' ? d.spec(lang) : d.spec), id: `${d.id}-${lang}`, title: t(d.title), desc: t(d.caption) }
+        if (d.kind === 'graph' || d.kind === 'er') {
+          const boxes = d.kind === 'graph' ? spec.nodes.filter((n) => n.w) : spec.entities
+          if (boxes.length > 12) warnings.push(`${where}: diagram ${d.id} has ${boxes.length} boxes; split it`)
+          for (const n of boxes) {
+            const label = n.label ?? n.name
+            if (label && n.kind !== 'decision' && textWidth(label, d.kind === 'er' ? 14 : 12) * 0.9 > n.w) warnings.push(`${where}: diagram ${d.id} (${lang}): "${label}" is wider than its box`)
+            if ([n.x, n.y, n.w].some((v) => v % 4)) warnings.push(`${where}: diagram ${d.id}: box "${n.id}" is off the 4px grid`)
+          }
+        }
+        svg = d.kind === 'er' ? er(spec) : d.kind === 'sequence' ? sequence(spec) : graph(spec)
+      } catch (e) {
+        problem(`${where}: diagram ${d.id} cannot be drawn: ${e.message}`)
+        return ''
+      }
+      return figure(d.id, svg, `<b>${T(d.title)}</b>${d.caption ? ` · ${T(d.caption)}` : ''}`)
+    }
+    // The system at one architecture version, with what changed from the version before drawn in place.
+    function archDiagram(i) {
+      if (!SYSTEM.components.length) return ''
+      const cur = architecture[i].id, prev = architecture[i - 1]?.id
+      const at = (id) => archIds.indexOf(id)
+      const live = (x, id) => id != null && at(id) >= at(x.in) && (!x.out || at(id) < at(x.out))
+      const valueAt = (x, field, id) => { let v = x[field]; for (const a of archIds.slice(0, at(id) + 1)) if (x.at?.[a]?.[field] !== undefined) v = x.at[a][field]; return v }
+      const status = (x, fields) => {
+        const now = live(x, cur), before = live(x, prev)
+        if (now && !before) return 'added'
+        if (!now && before) return 'removed'
+        return now && fields.some((f) => t(valueAt(x, f, cur)) !== t(valueAt(x, f, prev))) ? 'changed' : 'unchanged'
+      }
+      const shown = (x) => live(x, cur) || live(x, prev)
+      const when = (x) => (live(x, cur) ? cur : prev)
+      const nodes = SYSTEM.components.filter(shown).map((c) => {
+        const st = status(c, ['label', 'sub', 'tag'])
+        return { id: c.id, x: c.pos[0], y: c.pos[1], w: c.size[0], h: c.size[1] + 4, label: t(valueAt(c, 'label', when(c))), sub: t(valueAt(c, 'sub', when(c))) || undefined, tag: t(valueAt(c, 'tag', when(c))) || undefined,
+          status: st, tagChanged: st === 'changed' && prev && t(valueAt(c, 'tag', cur)) !== t(valueAt(c, 'tag', prev)) }
+      })
+      const ids = new Set(nodes.map((n) => n.id))
+      const edges = SYSTEM.connections.filter((c) => shown(c) && ids.has(c.from) && ids.has(c.to)).map((c) => ({
+        id: c.id, from: c.from, to: c.to, label: t(valueAt(c, 'label', when(c))) || undefined, fromSide: c.fromSide, toSide: c.toSide, labelAt: c.labelAt, labelAnchor: c.labelAnchor,
+        order: c.order, midX: c.midX, midY: c.midY, via: c.via, status: status(c, ['label']), dashed: c.variant === 'dashed' || c.dashed }))
+      const groups = SYSTEM.boundaries.filter(shown).flatMap((g) => {
+        const ns = nodes.filter((n) => g.wraps.includes(n.id) && n.status !== 'removed')
+        if (!ns.length) return []
+        const x0 = Math.min(...ns.map((n) => n.x)) - 20, y0 = Math.min(...ns.map((n) => n.y)) - 32
+        return [{ label: t(g.label), x: x0, y: y0, w: Math.max(...ns.map((n) => n.x + n.w)) + 20 - x0, h: Math.max(...ns.map((n) => n.y + n.h)) + 16 - y0, status: status(g, []) }]
+      })
+      const a = architecture[i]
+      try {
+        const svg = archDelta({ id: `arch-${a.id}-${lang}`, title: `${a.id} · ${t(a.title)}`, desc: t(a.summary),
+          width: Math.max(...nodes.map((n) => n.x + n.w), ...groups.map((g) => g.x + g.w)) + 40, height: Math.max(...nodes.map((n) => n.y + n.h)) + 96, nodes, edges, groups,
+          legend: { added: ui.kinds.added.toLowerCase(), changed: ui.kinds.changed.toLowerCase(), removed: ui.kinds.removed.toLowerCase() } })
+        return figure(`system-${a.id}`, svg, `<b>${esc(prev ? `${a.id} ← ${prev}` : a.id)}</b> · ${esc(ui.archLegend)}`)
+      } catch (e) {
+        problem(`content/architecture.mjs: the diagram of ${a.id} cannot be drawn: ${e.message}`)
+        return ''
+      }
+    }
     const ledger = (rows) => table([ui.kind, ui.item, ui.why], (rows ?? []).map(([k, what, why]) => `<tr><td>${chip(k, ui.kinds[k])}</td><td>${T(what)}</td><td>${T(why)}</td></tr>`))
 
     // A page lives at `rel` (for example features/orders.en.html); links are relative to it.
@@ -286,7 +371,7 @@ ${features.length ? `<div class="cards">${features.map((f) => `<a class="card" h
 ${v.note ? `<p class="note">${T(v.note)}</p>` : ''}
 ${plan ? `<div class="docs"><span class="muted">${esc(ui.docs)}</span>${docLinks(rel, plan.docs)}</div>` : ''}
 <h2>${esc(ui.changed)}</h2>${ledger(v.ledger)}
-${v.diagrams?.length ? `<h2>${esc(ui.diagrams)}</h2>${v.diagrams.map((d) => diagram(d.mermaid, `<b>${T(d.title)}</b>${d.caption ? ` ${T(d.caption)}` : ''}`)).join('')}` : ''}
+${v.diagrams?.length ? `<h2>${esc(ui.diagrams)}</h2>${v.diagrams.map((d) => diagram(d, `content/features/${f.slug}.mjs`)).join('')}` : ''}
 <h2>${esc(ui.details)}</h2><div class="cards">${SECTIONS.map((s) => {
           const [kind, items] = v.sections?.[s] ?? ['same', []]
           return `<div class="card ${esc(kind)}"><header><h3>${esc(ui.sections[s])}</h3>${chip(kind, ui.kinds[kind])}</header>${items?.length ? list(items) : `<p class="muted">${esc(ui.noChange)}</p>`}</div>`
@@ -302,10 +387,10 @@ ${planAdrs.length ? `<h2>${esc(ui.adrOfPlan)}</h2>${adrTable(rel, planAdrs, fals
 
     // ------------------------------------------------------------ architecture
     page('architecture', ui.architecture, `<h1>${esc(ui.architecture)}</h1><p class="lead">${esc(ui.archIntro)}</p>
-${architecture.length ? [...architecture].reverse().map((a) => `<h2 id="${esc(a.id)}">${esc(a.id)} · ${T(a.title)}</h2>
+${architecture.length ? architecture.map((a, i) => [a, i]).reverse().map(([a, i]) => `<h2 id="${esc(a.id)}">${esc(a.id)} · ${T(a.title)}</h2>
 <div class="meta">${a.tag ? `<span>${esc(ui.since)} <span class="mono">${esc(a.tag)}</span></span>` : ''}<span class="mono">${esc(a.date ?? '')}</span></div>
 <p class="summary">${T(a.summary)}</p>
-${a.diagram ? diagram(a.diagram) : ''}${ledger(a.ledger)}${list(a.notes)}
+${archDiagram(i)}${ledger(a.ledger)}${list(a.notes)}
 ${a.releases?.length ? `<h3 style="margin-top:1.2rem">${esc(ui.archReleases)}</h3>${table([ui.planOrTag, ui.what], a.releases.map(([tag, what]) => `<tr><td class="mono">${esc(tag)}</td><td>${T(what)}</td></tr>`))}` : ''}`).join('') : `<p class="muted">${esc(ui.none)}</p>`}`)
 
     // ------------------------------------------------------------ product
@@ -353,19 +438,20 @@ ${TODO.carried ? `<h2>${md(TODO.carried.heading)}</h2>${table(TODO.carried.heade
 
   for (const lang of LANGS) render(lang)
   if (!only) pages.push({ rel: 'index.html', html: `<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=index.${LANGS[0]}.html"><title>${esc(typeof site.name === 'string' ? site.name : Object.values(site.name)[0])}</title><a href="index.${LANGS[0]}.html">index.${LANGS[0]}.html</a>\n` })
-  return { pages, problems, features, releases, languages: LANGS }
+  return { pages, problems, warnings: [...new Set(warnings)], features, releases, languages: LANGS }
 }
 
-// Runs in every page: tabs, the ADR filter, the document preview and the diagrams.
+// Runs in every page: tabs, the ADR filter and the document preview (Mermaid blocks of a previewed
+// document are drawn there; the handbook's own diagrams are SVG made at build time).
 const CLIENT_JS = `
 document.documentElement.classList.add('js');
 let mm;const mermaid=()=>mm??=import(CFG.cdn.mermaid).then(async m=>{const x=m.default,theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'neutral';x.initialize({startOnLoad:false,securityLevel:'strict',theme});await x.preload?.({themes:[theme]});return x});
 let seq=0;const draw=async(root)=>{const nodes=[...root.querySelectorAll('pre.mermaid:not([data-processed])')].filter(n=>n.offsetParent!==null);if(!nodes.length)return;let x;try{x=await mermaid()}catch(e){return}
 for(const n of nodes){n.dataset.processed='1';try{const{svg}=await x.render('mmd-'+(++seq),n.textContent);n.innerHTML=svg}catch(e){}}};
 const tabs=[...document.querySelectorAll('.tabs a')];
-if(tabs.length){const show=(id)=>{const t=tabs.find(a=>a.dataset.tab===id)??tabs.at(-1);for(const a of tabs)a.setAttribute('aria-selected',a===t);for(const p of document.querySelectorAll('.panel'))p.classList.toggle('on',p.id==='panel-'+t.dataset.tab);draw(document)};
+if(tabs.length){const show=(id)=>{const t=tabs.find(a=>a.dataset.tab===id)??tabs.at(-1);for(const a of tabs)a.setAttribute('aria-selected',a===t);for(const p of document.querySelectorAll('.panel'))p.classList.toggle('on',p.id==='panel-'+t.dataset.tab)};
 for(const a of tabs)a.addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'','#'+a.dataset.tab);show(a.dataset.tab)});
-addEventListener('hashchange',()=>show(decodeURIComponent(location.hash.slice(1))));show(decodeURIComponent(location.hash.slice(1)))}else draw(document);
+addEventListener('hashchange',()=>show(decodeURIComponent(location.hash.slice(1))));show(decodeURIComponent(location.hash.slice(1)))}
 const q=document.getElementById('adr-q'),st=document.getElementById('adr-status');
 if(q){const rows=[...document.querySelectorAll('tr[data-status]')],count=document.getElementById('adr-count');const f=()=>{const s=q.value.toLowerCase();let n=0;for(const r of rows){const ok=(!st.value||r.dataset.status===st.value)&&(!s||r.textContent.toLowerCase().includes(s));r.hidden=!ok;if(ok)n++}count.textContent=n+' / '+rows.length};q.addEventListener('input',f);st.addEventListener('change',f);f()}
 const dlg=document.getElementById('doc-preview'),body=dlg.querySelector('.md'),ext=dlg.querySelector('a.ext');
@@ -393,12 +479,13 @@ export function write(pages) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const { pages, problems } = await build()
+  const { pages, problems, warnings } = await build()
   if (problems.length) {
     for (const p of problems) console.error(`error  ${p}`)
     console.error(`\n${problems.length} problem(s): nothing written`)
     process.exit(1)
   }
   write(pages)
+  for (const w of warnings) console.log(`warn   ${w}`)
   console.log(`handbook: ${pages.length} pages written to ${relative(ROOT, HANDBOOK) || '.'}/`)
 }
